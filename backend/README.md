@@ -11,6 +11,24 @@
 | `POST /analyze` | `librosa` | MR의 키/스케일 · BPM · 길이 |
 | `GET /health` · `/jobs/{id}` · `/models` · `/download/...` | — | 상태 · 진행률/로그 · 학습 모델 · 결과 파일 |
 
+## 0. RunPod (유료 GPU · 세션 안 끊김) — 권장
+
+RunPod 에서 **PyTorch 템플릿(Ubuntu + CUDA + Python)** GPU Pod 을 만들고,
+웹 터미널에서 아래 한 줄만 실행하면 설치 → 서버 기동 → 원탭 링크 출력까지 끝납니다.
+
+```bash
+curl -sSL https://raw.githubusercontent.com/e0ruv/enp-rvc/main/backend/runpod_start.sh | bash
+```
+
+- `ffmpeg` · `audio-separator[gpu]` · Applio 의존성 · 사전학습 모델(HuBERT·RMVPE·HiFi-GAN)을 자동 설치합니다 (`/workspace` 에 보존).
+- 기동 후 `https://<POD_ID>-8000.proxy.runpod.net` 를 계산해 **`⚡ 원탭 링크`**
+  (`https://e0ruv.github.io/enp-rvc/?backend=...`)를 크게 출력합니다. 외부 접속까지 `/health` 로 확인합니다.
+- Pod 을 Stop → Start 한 뒤 같은 한 줄을 다시 실행하면 설치를 건너뛰고 15~40초에 서버만 뜹니다.
+- 옵션: `--foreground` · `--port` · `--pod-id` · `--update` · `--force`
+  (`curl -sSL … | bash -s -- --help`)
+- 서버가 켜져 있는 동안 과금되므로 사용이 끝나면 Pod 을 **Stop** 하세요.
+- 로그: `/workspace/enp-rvc-server/server.log`, 수동 재실행: `/workspace/enp-rvc-server/start.sh`
+
 ## 1. Google Colab (무료 T4) — 권장
 
 `colab_enp_rvc.ipynb`를 Colab에 올리고 위에서부터 실행합니다.
