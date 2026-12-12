@@ -1,12 +1,12 @@
 /* ENP RVC service worker — app shell only, never caches GPU API calls */
-const CACHE = 'enp-rvc-v2';
+const CACHE = 'enp-rvc-v3';
 const SHELL = [
   './',
   './index.html',
   './css/app.css?v=2',
   './js/wave.js?v=2',
   './js/mix.js?v=2',
-  './js/app.js?v=2',
+  './js/app.js?v=3',
   './manifest.webmanifest?v=2',
   './icons/icon-192.png',
   './icons/icon-512.png',

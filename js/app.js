@@ -1493,13 +1493,50 @@
     }, 140);
   });
 
+  /* ============ one-tap link: ?backend=https://xxxx.trycloudflare.com ============ */
+  function takeBackendParam() {
+    let raw = '';
+    try { raw = (new URLSearchParams(location.search).get('backend') || '').trim(); } catch (e) { return ''; }
+    if (!raw) return '';
+    try { raw = decodeURIComponent(raw).trim(); } catch (e) {}
+    let cand = raw;
+    if (!/^https?:\/\//i.test(cand)) {
+      // 링크 없이 호스트만 붙여넣은 경우(예: xxxx.trycloudflare.com)는 https 로 봅니다.
+      if (!/^[a-z0-9](?:[a-z0-9.-]*[a-z0-9])?(?::\d+)?(?:[/?#].*)?$/i.test(cand)) return '';
+      cand = 'https://' + cand;
+    }
+    let u;
+    try { u = new URL(cand); } catch (e) { return ''; }
+    if (!/^https?:$/.test(u.protocol) || !u.hostname) return '';
+    return (u.origin + u.pathname).replace(/\/+$/, '');
+  }
+
+  // 주소창에서 backend 파라미터만 지우고 나머지(해시·다른 파라미터)는 남깁니다.
+  function stripBackendParam() {
+    try {
+      const p = new URLSearchParams(location.search);
+      p.delete('backend');
+      const q = p.toString();
+      history.replaceState(null, '', location.pathname + (q ? '?' + q : '') + location.hash);
+    } catch (e) {}
+  }
+
   /* ======================= boot ======================= */
   let booted = false;
   function boot() {
     if (booted) return;
     booted = true;
     loadLS();
+    const autoBase = takeBackendParam();
+    if (autoBase) {
+      S.base = autoBase;
+      stripBackendParam();
+    }
     $('backendUrl').value = S.base;
+    if (autoBase) {
+      util.toast('링크로 백엔드에 연결 중…');
+      try { saveLS(); } catch (e) {}
+    }
     if (!S.files.trainFiles) $('btnTrain').disabled = true;
     syncParamsToUI();
     initEQ();

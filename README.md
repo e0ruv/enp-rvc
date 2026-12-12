@@ -58,7 +58,9 @@ enp-rvc/
 1. `backend/colab_enp_rvc.ipynb`를 내려받아 `colab.research.google.com` → 파일 → 노트북 업로드
 2. 런타임 → 런타임 유형 변경 → **T4 GPU**
 3. 셀을 위에서부터 실행 (설치 6~10분)
-4. 마지막 셀이 출력하는 `https://xxxx.trycloudflare.com` 주소를 상단 **백엔드 URL**에 붙여넣고 **연결 테스트**
+4. 마지막 셀이 출력하는 **⚡ 원탭으로 ENP RVC 열기** 버튼(=`https://e0ruv.github.io/enp-rvc/?backend=https://xxxx.trycloudflare.com`)을 누르면 백엔드가 자동으로 저장·연결된 상태로 웹 스튜디오가 열립니다. 수동으로 하려면 `https://xxxx.trycloudflare.com` 주소를 상단 **백엔드 URL**에 붙여넣고 **연결 테스트**
+
+> `?backend=주소` 링크는 주소를 `localStorage`에 저장하고 바로 `/health`를 확인한 뒤, 주소창에서 `?backend=` 부분만 지웁니다. 다음부터는 그냥 `https://e0ruv.github.io/enp-rvc/`로 열어도 저장된 백엔드로 자동 연결됩니다.
 
 로컬 NVIDIA PC는 `backend/README.md` 참고 (`python server.py --port 8000`).
 
