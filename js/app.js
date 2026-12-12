@@ -1809,8 +1809,10 @@
   function openModal(html, title) {
     $('modalTitle').textContent = title || '코랩 GPU 연결';
     $('modalBody').innerHTML = html;
+    $('modalBody').scrollTop = 0;
     $('modal').hidden = false;
     document.body.style.overflow = 'hidden';
+    wireModalLinks();
   }
   function closeModal() {
     $('modal').hidden = true;
@@ -1819,11 +1821,58 @@
   on($('modalClose'), 'click', closeModal);
   on($('modal'), 'click', e => { if (e.target === $('modal')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
-  function openGuide() {
-    openModal($('tplGuide').innerHTML, '코랩 GPU 연결');
+
+  /* 사용법 ↔ 코랩 세부 설정: 모달 안에서 내용을 바꿔 끼웁니다(중첩 모달 없이). */
+  function preferredDevice() {
+    let saved = '';
+    try { saved = localStorage.getItem('enp-rvc.device') || ''; } catch (e) {}
+    if (saved === 'mobile' || saved === 'pc') return saved;
+    return isTouchish() ? 'mobile' : 'pc';
   }
-  on($('btnGuide'), 'click', openGuide);
-  on($('btnGuide2'), 'click', openGuide);
+  function isTouchish() {
+    try {
+      if (window.matchMedia('(hover: none) and (pointer: coarse)').matches) return true;
+    } catch (e) {}
+    return /iPhone|iPad|iPod|Android/i.test(navigator.userAgent || '');
+  }
+  function setHelpDevice(dev) {
+    const seg = $('helpDevSeg');
+    if (!seg) return;
+    seg.querySelectorAll('button').forEach(b => {
+      const active = b.dataset.device === dev;
+      b.classList.toggle('on', active);
+      b.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('#modalBody [data-device-pane]').forEach(p => {
+      p.hidden = p.dataset.devicePane !== dev;
+    });
+  }
+  function openHelp() {
+    openModal($('tplHelp').innerHTML, '사용법');
+    setHelpDevice(preferredDevice());
+  }
+  function openGuide() {
+    openModal($('tplGuide').innerHTML, '코랩 GPU 연결 상세');
+  }
+  function wireModalLinks() {
+    on($('helpTech'), 'click', openGuide);
+    on($('guideBack'), 'click', openHelp);
+    on($('helpMixOnly'), 'click', () => {
+      closeModal();
+      setTab('mix');
+      util.toast('합치기는 브라우저에서 바로 동작합니다', 'ok');
+    });
+    const seg = $('helpDevSeg');
+    if (seg) {
+      seg.querySelectorAll('button').forEach(b => on(b, 'click', () => {
+        setHelpDevice(b.dataset.device);
+        try { localStorage.setItem('enp-rvc.device', b.dataset.device); } catch (e) {}
+        $('modalBody').scrollTop = 0;
+      }));
+    }
+  }
+  on($('btnGuide'), 'click', openHelp);
+  on($('btnGuide2'), 'click', openHelp);
 
   /* ======================= generic helpers ======================= */
   function enableDrop(zone, cb, zoneId, multi) {
@@ -1936,10 +1985,13 @@
     setConn('off', '백엔드 미연결');
     updateConvReady();
 
-    if (!localStorage.getItem('enp-rvc.guided')) {
+    if (!autoBase && !localStorage.getItem('enp-rvc.guided')) {
+      // 처음 온 사람은 사용법을 한 번만 먼저 보여 줍니다 (원탭 링크로 들어온 경우는 바로 연결되므로 건너뜀)
       setTimeout(() => {
         try { localStorage.setItem('enp-rvc.guided', '1'); } catch (e) {}
-      }, 3000);
+        if (!$('modal').hidden) return;
+        openHelp();
+      }, 900);
     }
 
     if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {

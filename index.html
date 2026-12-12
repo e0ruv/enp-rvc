@@ -18,7 +18,7 @@
 <meta property="og:description" content="보컬 분리 · RVC 모델 학습 · AI 커버 변환 · Waves 스타일 보컬 믹싱까지 한 화면에서.">
 <meta property="og:image" content="https://e0ruv.github.io/enp-rvc/icons/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/app.css?v=3">
+<link rel="stylesheet" href="css/app.css?v=4">
 </head>
 <body>
 <div class="bg-aura" aria-hidden="true"></div>
@@ -37,8 +37,8 @@
     <button id="connBtn" class="status-pill" type="button" data-state="off" aria-expanded="false">
       <span class="dot" aria-hidden="true"></span><span id="connLabel">백엔드 미연결</span>
     </button>
-    <button id="btnGuide" class="icon-btn" type="button" aria-label="코랩 GPU 연결 가이드">
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
+    <button id="btnGuide" class="help-pill" type="button" aria-haspopup="dialog" aria-label="사용법 보기">
+      <span class="help-pill-ico" aria-hidden="true">📖</span><span class="help-pill-t">사용법</span>
     </button>
   </div>
 </header>
@@ -56,7 +56,7 @@
   </div>
   <div class="conn-meta">
     <span id="connStatus" class="conn-status">엔진 상태를 확인하려면 연결 테스트를 누르세요.</span>
-    <button id="btnGuide2" class="link-btn" type="button">코랩에서 GPU로 켜는 법 →</button>
+    <button id="btnGuide2" class="link-btn" type="button">사용법 · 코랩 GPU로 켜는 법 →</button>
   </div>
 </section>
 
@@ -625,19 +625,166 @@
   <span id="footVer">ENP RVC v1.0</span>
 </footer>
 
+<template id="tplHelp">
+  <div class="help">
+    <p class="guide-lead">곡에서 보컬을 뽑고, 내 목소리 모델을 학습해 다른 곡에 입히고, MR까지 자동으로 믹싱하는 스튜디오입니다. <b>3단계</b>면 준비 끝입니다.</p>
+
+    <div class="help-devrow">
+      <div class="seg help-devseg" id="helpDevSeg" role="tablist" aria-label="사용 기기 선택">
+        <button type="button" data-device="mobile" role="tab" aria-selected="true">📱 모바일</button>
+        <button type="button" data-device="pc" role="tab" aria-selected="false">💻 PC</button>
+      </div>
+      <a class="help-weblink" href="guide.html" target="_blank" rel="noopener">웹 설명서 새 창으로 ↗</a>
+    </div>
+
+    <!-- ===== 모바일 ===== -->
+    <div class="help-pane" data-device-pane="mobile">
+      <ol class="help-steps">
+        <li class="help-step">
+          <span class="step-n">1</span>
+          <div class="help-step-body">
+            <b>코랩 노트북 열기</b>
+            <p>사파리든 크롬이든 상관없습니다. 무료 <b>T4 GPU</b>에서 실제 엔진이 돌아가고, 버튼을 누르면 <b>Google 계정 로그인</b>만 하면 바로 열립니다.</p>
+            <a class="btn btn-primary btn-small help-cta" href="https://colab.research.google.com/github/e0ruv/enp-rvc/blob/main/backend/colab_enp_rvc.ipynb" target="_blank" rel="noopener noreferrer">📓 코랩 노트북 열기</a>
+          </div>
+        </li>
+        <li class="help-step">
+          <span class="step-n">2</span>
+          <div class="help-step-body">
+            <b>런타임 → 모두 실행</b>
+            <p>상단 <b>런타임</b> 메뉴에서 <b>모두 실행</b>을 누르고 기다립니다. "이 노트북은 Google이 작성하지 않았습니다" 경고가 뜨면 <b>무시하고 계속 실행</b>을 누르면 됩니다.</p>
+            <ul class="help-bullets">
+              <li>셀이 순서대로 자동 실행됩니다. 화면이 뜨기까지 <b>2~3분</b>, 처음 한 번은 설치 때문에 <b>6~12분</b> 걸릴 수 있습니다.</li>
+              <li>실행 중에는 <b>코랩 탭을 닫지 마세요.</b> 닫으면 엔진도 같이 꺼집니다.</li>
+              <li>드라이브 연결 권한 창이 뜨면 <b>허용</b> — 학습한 모델이 다음 세션에도 남습니다.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="help-step">
+          <span class="step-n">3</span>
+          <div class="help-step-body">
+            <b>⚡ 원탭으로 ENP RVC 열기</b>
+            <p>마지막 셀에 뜨는 <b>⚡ 원탭으로 ENP RVC 열기</b> 버튼을 누르면 백엔드가 자동 연결된 채로 이 화면이 다시 열립니다. 위쪽 배지가 <b>GPU 연결됨</b>이면 준비 완료입니다.</p>
+            <p class="help-tip">버튼이 안 보이면 출력된 <code>https://....trycloudflare.com</code> 주소를 복사해 <b>백엔드 미연결</b> 배지 → URL 칸에 붙여넣고 <b>연결 테스트</b>를 누르세요.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="help-keep">
+        <b>📱 모바일에서 계속 쓰려면</b>
+        <ul class="help-bullets">
+          <li>코랩 탭을 닫지 말고 <b>브라우저 탭만 전환</b>하며 쓰세요. 코랩 탭을 닫으면 서버도 꺼집니다.</li>
+          <li>잠깐 끊겼다면 코랩에서 <b>7번 셀만 다시 실행</b> → 새로 나온 <b>⚡ 원탭 버튼</b>을 다시 누르면 됩니다. 학습한 모델은 그대로 남습니다.</li>
+          <li>아이폰은 백그라운드에 오래 두면 세션이 끊길 수 있으니, 분리·학습 중에는 화면을 켜 두는 편이 안전합니다.</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- ===== PC ===== -->
+    <div class="help-pane" data-device-pane="pc" hidden>
+      <ol class="help-steps">
+        <li class="help-step">
+          <span class="step-n">1</span>
+          <div class="help-step-body">
+            <b>크롬에서 코랩 노트북 열기</b>
+            <p>PC에서는 <b>크롬</b>을 권장합니다. 버튼을 누르고 <b>Google 계정 로그인</b>만 하면 무료 <b>T4 GPU</b> 노트북이 열립니다.</p>
+            <a class="btn btn-primary btn-small help-cta" href="https://colab.research.google.com/github/e0ruv/enp-rvc/blob/main/backend/colab_enp_rvc.ipynb" target="_blank" rel="noopener noreferrer">📓 코랩 노트북 열기</a>
+          </div>
+        </li>
+        <li class="help-step">
+          <span class="step-n">2</span>
+          <div class="help-step-body">
+            <b>런타임 → 모두 실행</b>
+            <p><b>런타임</b> 메뉴 → <b>모두 실행</b>. 경고 창이 뜨면 <b>무시하고 계속 실행</b>을 누릅니다. 설치 로그가 흐르는 동안은 다른 창을 띄워도 되지만, <b>코랩 창은 닫지 마세요.</b></p>
+            <ul class="help-bullets">
+              <li>화면 준비까지 <b>2~3분</b>, 첫 설치까지 합치면 <b>6~12분</b>.</li>
+              <li>드라이브 연결 권한은 <b>허용</b>을 권장합니다 — 학습 모델이 <code>MyDrive/enp-rvc-work</code>에 남습니다.</li>
+            </ul>
+          </div>
+        </li>
+        <li class="help-step">
+          <span class="step-n">3</span>
+          <div class="help-step-body">
+            <b>⚡ 원탭 버튼 → 크롬 창은 켜 둔 채로</b>
+            <p>마지막 셀의 <b>⚡ 원탭으로 ENP RVC 열기</b>를 누르면 새 탭에서 스튜디오가 열리고 <b>GPU 연결됨</b>이 됩니다. 그다음 코랩 창은 <b>최소화만</b> 해 두세요.</p>
+            <p class="help-tip">버튼이 안 보이면 출력된 주소를 복사해 <b>백엔드 미연결</b> 배지 → URL 칸에 붙여넣고 <b>연결 테스트</b>. 세션이 바뀌면 주소도 새로 발급됩니다.</p>
+          </div>
+        </li>
+      </ol>
+      <div class="help-keep">
+        <b>💻 PC(크롬)에서 계속 쓰려면</b>
+        <ul class="help-bullets">
+          <li>코랩 <b>창만 켜 두면</b> 다른 탭에서 작업해도 서버가 유지됩니다. 최소화는 괜찮고 <b>닫지는 마세요</b>.</li>
+          <li>PC가 <b>절전 모드</b>에 들어가면 끊깁니다. 학습·변환 중에는 <b>절전 해제</b>를 권장합니다.</li>
+          <li>끊겼다면 7번 셀만 다시 실행 → 새 <b>⚡ 원탭 버튼</b>을 누르면 됩니다.</li>
+          <li>NVIDIA GPU가 있는 PC라면 코랩 없이 <code>python server.py --port 8000</code>로 직접 돌릴 수도 있습니다 → 아래 <b>코랩 세부 설정</b>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="help-tabs">
+      <h4>탭별로 하는 일</h4>
+      <div class="help-tab-grid">
+        <div class="help-tab-card">
+          <span class="help-tab-chip">분리</span>
+          <b>보컬 · MR 나누기</b>
+          <p>곡을 여러 개 한 번에 올려도 차례로 처리합니다. 에코·리버브까지 걷어낼 수 있습니다.</p>
+        </div>
+        <div class="help-tab-card">
+          <span class="help-tab-chip">학습</span>
+          <b>내 목소리 모델 만들기</b>
+          <p>깨끗한 목소리 10분 이상 → 48k · HiFi-GAN · RMVPE. T4에서 200 epoch ≈ 20~40분.</p>
+        </div>
+        <div class="help-tab-card">
+          <span class="help-tab-chip">변환</span>
+          <b>목소리 입히기</b>
+          <p>분리한 보컬에 모델을 입힙니다. 키 · Index Ratio · Protect로 톤을 잡습니다.</p>
+        </div>
+        <div class="help-tab-card help-tab-card-live">
+          <span class="help-tab-chip chip-live">합치기</span>
+          <b>Waves · Valhalla 자동 믹싱</b>
+          <p>MR 자동 매칭 → 5단 보컬 체인 → WAV 렌더. <b>코랩 없이도</b> 브라우저에서 바로 됩니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="help-faq">
+      <h4>자주 묻는 질문</h4>
+      <details>
+        <summary>“연결 중…”에서 계속 멈춰 있어요</summary>
+        <p>코랩 세션이 잠들었을 수 있습니다. 코랩에서 7번 셀을 다시 실행해 <b>새 주소</b>를 받고 원탭 링크로 다시 들어오세요. 같은 계정으로 코랩 탭을 여러 개 켰다면 <b>런타임 → 런타임 연결 해제 및 삭제</b>로 정리하면 대개 풀립니다. 그래도 안 되면 <b>다른 구글 계정</b>으로 여세요 — 무료 GPU 할당은 계정 단위입니다.</p>
+      </details>
+      <details>
+        <summary>아이폰에서 멈추거나 소리가 안 나요</summary>
+        <p>코랩 탭을 닫으면 서버도 꺼지니 <b>닫지 말고</b> 두세요. 첫 분리·변환은 모델 다운로드로 2~5분 더 걸립니다. 소리는 무음 모드 스위치와 볼륨을 먼저 확인하세요.</p>
+      </details>
+      <details>
+        <summary>학습한 모델이 사라졌어요</summary>
+        <p>코랩 무료 세션은 약 12시간, 90분 미사용 시 끊깁니다. 2번 셀의 드라이브 연결을 허용하면 <code>MyDrive/enp-rvc-work</code>에 남아 다음 세션에서도 그대로 씁니다.</p>
+      </details>
+    </div>
+
+    <div class="help-foot">
+      <button class="link-btn" id="helpTech" type="button">코랩 세부 설정 · 로컬 PC 실행 보기 →</button>
+      <button class="btn btn-ghost btn-small" id="helpMixOnly" type="button">코랩 없이 믹싱만 해보기</button>
+    </div>
+  </div>
+</template>
+
 <template id="tplGuide">
   <div class="guide">
+    <button class="link-btn guide-back" id="guideBack" type="button">← 사용법으로 돌아가기</button>
     <p class="guide-lead">무료 Google Colab <b>T4 GPU</b>에서 실제 분리·학습·변환 엔진을 돌리고, 그 주소를 여기에 붙이면 됩니다.</p>
-    <ol class="guide-steps">
-      <li><span class="step-n">1</span><div><b>노트북 열기</b><p>아래 버튼으로 <code>colab_enp_rvc.ipynb</code>를 내려받아 <code>colab.research.google.com</code> → 파일 → 노트북 업로드로 엽니다.</p></div></li>
-      <li><span class="step-n">2</span><div><b>GPU 켜기</b><p>런타임 → 런타임 유형 변경 → 하드웨어 가속기 <b>T4 GPU</b>.</p></div></li>
-      <li><span class="step-n">3</span><div><b>1번 셀부터 순서대로 실행</b><p>설치에 5~10분 걸립니다. 마지막 셀이 <code>https://....trycloudflare.com</code> 주소를 출력합니다.</p></div></li>
-      <li><span class="step-n">4</span><div><b>주소를 붙여넣고 연결 테스트</b><p>세션을 새로 시작하면 주소가 매번 바뀝니다. 탭이 꺼지면 코랩도 멈춥니다.</p></div></li>
-    </ol>
     <div class="guide-actions">
-      <a class="btn btn-primary" href="backend/colab_enp_rvc.ipynb" download>colab_enp_rvc.ipynb 내려받기</a>
+      <a class="btn btn-primary" href="https://colab.research.google.com/github/e0ruv/enp-rvc/blob/main/backend/colab_enp_rvc.ipynb" target="_blank" rel="noopener noreferrer">코랩에서 바로 열기</a>
+      <a class="btn btn-ghost" href="backend/colab_enp_rvc.ipynb" download>노트북 내려받기</a>
       <a class="btn btn-ghost" href="backend/README.md" target="_blank" rel="noopener">백엔드 설명서</a>
     </div>
+    <ol class="guide-steps">
+      <li><span class="step-n">1</span><div><b>노트북 열기</b><p>위 <b>코랩에서 바로 열기</b>로 <code>colab_enp_rvc.ipynb</code>를 엽니다. 안 열리면 노트북을 내려받아 <code>colab.research.google.com</code> → 파일 → 노트북 업로드로 엽니다.</p></div></li>
+      <li><span class="step-n">2</span><div><b>GPU 켜기</b><p>런타임 → 런타임 유형 변경 → 하드웨어 가속기 <b>T4 GPU</b>.</p></div></li>
+      <li><span class="step-n">3</span><div><b>런타임 → 모두 실행</b><p>1번 셀부터 차례로 실행되며 설치에 6~12분 걸립니다. 마지막 셀이 <code>https://....</code> 공개 주소와 원탭 버튼을 출력합니다.</p></div></li>
+      <li><span class="step-n">4</span><div><b>원탭 버튼 또는 주소 붙여넣기</b><p>원탭 버튼을 누르면 자동 연결됩니다. 직접 붙여넣을 때는 세션마다 주소가 바뀌고, 탭을 닫으면 서버도 꺼집니다.</p></div></li>
+    </ol>
     <details class="guide-details">
       <summary>로컬 PC에서 돌리기 (NVIDIA GPU)</summary>
       <pre>cd backend
@@ -651,6 +798,6 @@ python server.py --port 8000
 
 <script src="js/wave.js?v=2"></script>
 <script src="js/mix.js?v=2"></script>
-<script src="js/app.js?v=4"></script>
+<script src="js/app.js?v=5"></script>
 </body>
 </html>
