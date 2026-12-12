@@ -185,20 +185,21 @@ rule
 # ---------------------------------------------------------------------------
 # 1. 시스템 패키지
 # ---------------------------------------------------------------------------
-step "1/6  시스템 패키지 (ffmpeg · libsndfile1)"
+step "1/6  시스템 패키지 (ffmpeg · libsndfile1 · git)"
 _need_apt=0
 command -v ffmpeg >/dev/null 2>&1 || _need_apt=1
+command -v git >/dev/null 2>&1 || _need_apt=1
 ldconfig -p 2>/dev/null | grep -q 'libsndfile' || _need_apt=1
 if [ "$_need_apt" = 0 ]; then
   ok "이미 설치되어 있습니다"
 else
   export DEBIAN_FRONTEND=noninteractive
   if [ "$(id -u)" = 0 ]; then _apt="apt-get"; else _apt="sudo apt-get"; fi
-  if { $_apt update -qq && $_apt install -y -qq --no-install-recommends ffmpeg libsndfile1; } >>"$LOGDIR/apt.log" 2>&1; then
-    ok "ffmpeg · libsndfile1 설치 완료"
+  if { $_apt update -qq && $_apt install -y -qq --no-install-recommends ffmpeg libsndfile1 git; } >>"$LOGDIR/apt.log" 2>&1; then
+    ok "ffmpeg · libsndfile1 · git 설치 완료"
   else
     warn "apt 설치 실패 — 로그: $LOGDIR/apt.log"
-    warn "수동 실행: apt-get update && apt-get install -y ffmpeg libsndfile1"
+    warn "수동 실행: apt-get update && apt-get install -y ffmpeg libsndfile1 git"
   fi
 fi
 
