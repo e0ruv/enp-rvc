@@ -1,0 +1,38 @@
+# ENP RVC backend — 실제 엔진 의존성
+# Python 3.10~3.12 / Linux(Colab T4) 또는 NVIDIA GPU가 있는 로컬 PC 기준
+#
+#   pip install -r requirements.txt
+#   python server.py --port 8000
+#
+# CPU만 있는 PC라면 audio-separator[cpu] 로 바꿔 설치하세요.
+
+# --- API ---
+fastapi>=0.110
+uvicorn[standard]>=0.30
+python-multipart>=0.0.9
+
+# --- 보컬/MR 분리 · 디리버브 (Mel-Band RoFormer, BS-RoFormer, Demucs v4, UVR) ---
+audio-separator[gpu]>=0.30
+
+# --- 마스터링 / 분석 ---
+numpy>=1.26,<3
+scipy>=1.11
+soundfile>=0.12
+librosa>=0.10
+noisereduce>=3.0
+# WORLD 보코더 기반 오토튠. 휠이 없으면 빌드가 필요합니다:
+#   pip install pyworld || pip install --no-build-isolation pyworld
+pyworld>=0.3.4
+# 선택: Waves 스타일 추가 이펙트가 필요할 때
+# pedalboard>=0.9
+
+# --- RVC v2 엔진 (Applio) ---
+# Applio는 자체 requirements-engine.txt를 사용합니다. torch를 덮어쓰지 않도록
+# torch / torchaudio / onnxruntime / nvidia-* 줄을 제외하고 설치하세요:
+#
+#   git clone --depth 1 https://github.com/IAHispano/Applio.git Applio
+#   grep -viE '^(torch|onnxruntime|nvidia-)' Applio/requirements-engine.txt > /tmp/applio-req.txt
+#   pip install -r /tmp/applio-req.txt
+#   cd Applio && python core.py prerequisites      # HuBERT · RMVPE · HiFi-GAN/RefineGAN 사전학습
+#
+# 서버는 ENP_RVC_APPLIO 환경변수(기본: backend/Applio)에서 core.py를 찾습니다.

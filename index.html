@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>ENP RVC · AI Cover Studio</title>
+<meta name="description" content="보컬 분리 · RVC 모델 학습 · AI 커버 변환 · Waves 스타일 보컬 믹싱까지 한 화면에서.">
+<meta name="theme-color" content="#07070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ENP RVC">
+<link rel="manifest" href="manifest.webmanifest?v=2">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/favicon-48.png?v=2">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
+<meta property="og:title" content="ENP RVC · AI Cover Studio">
+<meta property="og:description" content="보컬 분리 · RVC 모델 학습 · AI 커버 변환 · Waves 스타일 보컬 믹싱까지 한 화면에서.">
+<meta property="og:image" content="https://e0ruv.github.io/enp-rvc/icons/icon-512.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="css/app.css?v=2">
+</head>
+<body>
+<div class="bg-aura" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">
+      <img src="icons/brand-120.png?v=2" width="40" height="40" alt="" decoding="async">
+    </span>
+    <span class="brand-text">
+      <strong>ENP RVC</strong>
+      <small>AI Cover Studio</small>
+    </span>
+  </div>
+  <div class="topbar-actions">
+    <button id="connBtn" class="status-pill" type="button" data-state="off" aria-expanded="false">
+      <span class="dot" aria-hidden="true"></span><span id="connLabel">백엔드 미연결</span>
+    </button>
+    <button id="btnGuide" class="icon-btn" type="button" aria-label="코랩 GPU 연결 가이드">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="3.4"/></svg>
+    </button>
+  </div>
+</header>
+
+<section id="connPanel" class="conn-panel" aria-label="백엔드 연결" hidden>
+  <div class="conn-row">
+    <label class="field grow">
+      <span>백엔드 URL <em>Colab · 로컬 PC</em></span>
+      <input id="backendUrl" type="url" inputmode="url" placeholder="https://xxxx.trycloudflare.com" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="conn-btns">
+      <button id="btnTest" class="btn btn-ghost" type="button">연결 테스트</button>
+      <button id="btnSaveUrl" class="btn btn-small" type="button">저장</button>
+    </div>
+  </div>
+  <div class="conn-meta">
+    <span id="connStatus" class="conn-status">엔진 상태를 확인하려면 연결 테스트를 누르세요.</span>
+    <button id="btnGuide2" class="link-btn" type="button">코랩에서 GPU로 켜는 법 →</button>
+  </div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="스튜디오 탭">
+  <button class="tab" data-tab="separate" role="tab" aria-selected="true">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 12h3l2-5 3 10 2.5-7 2 4H20"/></svg>
+    <span>분리</span><em>Separate</em>
+  </button>
+  <button class="tab" data-tab="train" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M12 3v9m0 0 3.5-3.5M12 12 8.5 8.5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+    <span>학습</span><em>Train</em>
+  </button>
+  <button class="tab" data-tab="convert" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 8h13l-3-3m3 3-3 3"/><path d="M20 16H7l3-3m-3 3 3 3"/></svg>
+    <span>변환</span><em>Convert</em>
+  </button>
+  <button class="tab" data-tab="mix" role="tab" aria-selected="false">
+    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6 20V10m0-6v4m6 12V4m0 16v-2m6 2v-8m0-6v4"/><circle cx="6" cy="8" r="1.8"/><circle cx="12" cy="4" r="1.8"/><circle cx="18" cy="12" r="1.8"/></svg>
+    <span>합치기</span><em>Mix</em>
+  </button>
+</nav>
+
+<main class="stage">
+
+  <!-- ============ 1. SEPARATE ============ -->
+  <section class="panel" id="panel-separate" role="tabpanel" aria-labelledby="tab-separate">
+    <div class="panel-head">
+      <div>
+        <h2>보컬 분리 <em>Separate</em></h2>
+        <p>Mel-Band RoFormer로 보컬과 MR을 최고 품질로 나누고, 에코·리버브까지 걷어냅니다.</p>
+      </div>
+      <span class="chip chip-gpu" id="sepEngineChip">GPU 엔진</span>
+    </div>
+
+    <div class="card glass" id="sepDropCard">
+      <label class="drop" id="sepDrop" for="sepFile">
+        <input type="file" id="sepFile" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" hidden>
+        <span class="drop-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
+        </span>
+        <span class="drop-title" id="sepDropTitle">음원을 여기에 끌어다 놓기</span>
+        <span class="drop-sub">WAV · MP3 · FLAC · M4A · 최대 20분</span>
+      </label>
+      <div class="track-bar" id="sepTrack" hidden>
+        <div class="track-meta">
+          <strong id="sepFileName">—</strong>
+          <span id="sepFileMeta">—</span>
+        </div>
+        <audio id="sepAudio" controls preload="metadata"></audio>
+        <button class="icon-btn small" id="sepClear" type="button" aria-label="파일 지우기">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card glass">
+        <div class="card-head"><h3>분리 모델</h3><span class="chip">최고 품질</span></div>
+        <label class="field">
+          <span>보컬 추출</span>
+          <select id="sepModel">
+            <option value="vocals_mel_band_roformer.ckpt" selected>Mel-Band RoFormer · Kim (기본)</option>
+            <option value="mel_band_roformer_vocals_fv4_gabox.ckpt">Mel-Band RoFormer · FV4 (RVC 최적)</option>
+            <option value="bs_roformer_vocals_revive_v2_unwa.ckpt">BS-RoFormer · Revive V2 (블리드 최소)</option>
+            <option value="model_bs_roformer_ep_317_sdr_12.9755.ckpt">BS-RoFormer · Viperx 1297 (SDR 12.9)</option>
+            <option value="bs_roformer_vocals_resurrection_unwa.ckpt">BS-RoFormer · Resurrection (빠름·205MB)</option>
+            <option value="htdemucs_ft.yaml">Demucs v4 · htdemucs_ft (4스템)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>에코 · 리버브 제거 <em>선택</em></span>
+          <select id="sepDereverb">
+            <option value="" selected>사용 안 함</option>
+            <option value="dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt">Mel-Band De-Reverb-Echo V2 (SDR 13.5)</option>
+            <option value="dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt">Mel-Band De-Reverb · anvuew (SDR 19.2)</option>
+            <option value="UVR-De-Reverb-aufr33-jarredou.pth">UVR5 De-Reverb · aufr33/jarredou</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>출력 샘플레이트</span>
+          <select id="sepSampleRate">
+            <option value="48000">48 kHz (권장)</option>
+            <option value="44100" selected>44.1 kHz</option>
+          </select>
+        </label>
+        <button id="btnSeparate" class="btn btn-primary btn-block" type="button" disabled>
+          <span>보컬 분리 실행</span>
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
+        </button>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h3>진행 상황</h3><span id="sepStage" class="stage-label">대기 중</span></div>
+        <div class="meter"><div class="meter-fill" id="sepBar" style="width:0%"></div></div>
+        <div class="meter-meta"><span id="sepPct">0%</span><span id="sepEta">—</span></div>
+        <pre class="log" id="sepLog" aria-live="polite">분리 결과 로그가 여기에 표시됩니다.</pre>
+      </div>
+    </div>
+
+    <div class="stems" id="sepResults" hidden>
+      <article class="stem-card glass">
+        <header><h3>보컬</h3><span class="chip chip-accent" id="sepVocalChip">Vocals</span></header>
+        <canvas class="wave" id="waveSepVocal" height="76"></canvas>
+        <div class="stem-actions">
+          <button class="btn btn-ghost small" data-stem-play="sepVocal" type="button">▶ 듣기</button>
+          <a class="btn btn-ghost small" id="dlSepVocal" download>WAV 저장</a>
+        </div>
+        <div class="stem-send">
+          <button class="btn btn-small" data-send="vocal:convert" type="button">변환으로 보내기</button>
+          <button class="btn btn-small" data-send="vocal:mix" type="button">믹싱으로 보내기</button>
+        </div>
+      </article>
+      <article class="stem-card glass">
+        <header><h3>MR (반주)</h3><span class="chip chip-muted" id="sepInstChip">Instrumental</span></header>
+        <canvas class="wave" id="waveSepInst" height="76"></canvas>
+        <div class="stem-actions">
+          <button class="btn btn-ghost small" data-stem-play="sepInst" type="button">▶ 듣기</button>
+          <a class="btn btn-ghost small" id="dlSepInst" download>WAV 저장</a>
+        </div>
+        <div class="stem-send">
+          <button class="btn btn-small" data-send="inst:mix" type="button">믹싱으로 보내기</button>
+        </div>
+      </article>
+    </div>
+    <p class="hint" id="sepHint">백엔드가 연결되면 이 탭의 GPU 분리가 활성화됩니다. 상단의 <b>백엔드 미연결</b> 배지를 눌러 연결하세요.</p>
+  </section>
+
+  <!-- ============ 2. TRAIN ============ -->
+  <section class="panel" id="panel-train" role="tabpanel" aria-labelledby="tab-train" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>보이스 학습 <em>Train</em></h2>
+        <p>목소리 데이터셋으로 Applio / RVC v2 모델을 학습합니다. RMVPE 피치 + HiFi-GAN 48k.</p>
+      </div>
+      <span class="chip chip-gpu">T4 GPU</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card glass">
+        <div class="card-head"><h3>데이터셋</h3><span class="chip" id="trainDsCount">0개 파일</span></div>
+        <label class="drop drop-sm" id="trainDrop" for="trainFiles">
+          <input type="file" id="trainFiles" accept="audio/*,.wav,.mp3,.flac,.zip" multiple hidden>
+          <span class="drop-title">목소리 WAV · MP3 또는 ZIP</span>
+          <span class="drop-sub">깨끗한 목소리 10분 이상 권장 · ZIP은 자동 해제</span>
+        </label>
+        <ul class="file-list" id="trainFileList"></ul>
+        <label class="field">
+          <span>모델 이름</span>
+          <input id="trainName" type="text" placeholder="예: myvoice" maxlength="40" autocomplete="off">
+        </label>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h3>학습 설정</h3><span class="chip">RVC v2</span></div>
+        <label class="field">
+          <span>샘플레이트</span>
+          <div class="seg" id="trainSr">
+            <button type="button" data-val="40000">40k</button>
+            <button type="button" data-val="48000" class="on">48k</button>
+            <button type="button" data-val="32000">32k</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>에폭 <b id="epochVal">200</b></span>
+          <input type="range" id="trainEpochs" min="50" max="1000" step="10" value="200">
+        </label>
+        <label class="field">
+          <span>보코더 <em>RefineGAN은 32k까지</em></span>
+          <div class="seg" id="trainVocoder">
+            <button type="button" data-val="HiFi-GAN" class="on">HiFi-GAN</button>
+            <button type="button" data-val="RefineGAN">RefineGAN</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>피치 추출</span>
+          <div class="seg" id="trainF0">
+            <button type="button" data-val="rmvpe" class="on">RMVPE</button>
+            <button type="button" data-val="fcpe">FCPE</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>배치 사이즈</span>
+          <select id="trainBatch">
+            <option value="4">4 (T4 안전)</option>
+            <option value="8" selected>8 (권장)</option>
+            <option value="12">12</option>
+          </select>
+        </label>
+        <button id="btnTrain" class="btn btn-primary btn-block" type="button" disabled>모델 학습 시작</button>
+      </div>
+    </div>
+
+    <div class="card glass">
+      <div class="card-head"><h3>학습 진행</h3><span id="trainStage" class="stage-label">대기 중</span></div>
+      <div class="meter"><div class="meter-fill" id="trainBar" style="width:0%"></div></div>
+      <div class="meter-meta"><span id="trainPct">0%</span><span id="trainEta">—</span></div>
+      <pre class="log" id="trainLog" aria-live="polite">학습 로그가 여기에 표시됩니다.</pre>
+    </div>
+
+    <div class="card glass">
+      <div class="card-head"><h3>내 모델</h3><button class="link-btn" id="btnRefreshModels" type="button">새로고침</button></div>
+      <ul class="model-list" id="modelList"><li class="empty">아직 학습한 모델이 없습니다.</li></ul>
+    </div>
+    <p class="hint" id="trainHint">백엔드가 연결되면 Applio 학습이 활성화됩니다. T4 GPU 기준 200 epoch에 20~40분 걸립니다.</p>
+  </section>
+
+  <!-- ============ 3. CONVERT ============ -->
+  <section class="panel" id="panel-convert" role="tabpanel" aria-labelledby="tab-convert" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>AI 커버 변환 <em>Convert</em></h2>
+        <p>분리한 보컬에 목소리 모델을 입힙니다. 키 · 인덱스 · 보호값까지 정밀 조절.</p>
+      </div>
+      <span class="chip chip-gpu">Applio RVC</span>
+    </div>
+
+    <div class="grid-2">
+      <div class="card glass">
+        <div class="card-head"><h3>입력 보컬</h3><span class="chip" id="convSrcChip">—</span></div>
+        <label class="drop drop-sm" id="convDrop" for="convFile">
+          <input type="file" id="convFile" accept="audio/*,.wav,.mp3,.flac,.m4a" hidden>
+          <span class="drop-title">보컬 파일 선택</span>
+          <span class="drop-sub">분리 탭에서 보낸 보컬이 있으면 자동으로 채워집니다</span>
+        </label>
+        <div class="track-meta tight" id="convTrack" hidden>
+          <strong id="convFileName">—</strong>
+          <span id="convFileMeta">—</span>
+        </div>
+        <audio id="convAudio" controls preload="metadata" class="mini-audio" hidden></audio>
+
+        <div class="card-head sub"><h3>목소리 모델</h3><span class="chip" id="convModelChip">선택 필요</span></div>
+        <select id="convModel" class="mb8"><option value="">서버 모델 없음 (직접 업로드)</option></select>
+        <div class="field">
+          <span>모델 직접 업로드 <em>.pth</em></span>
+          <label class="file-pick" for="convPth">
+            <input type="file" id="convPth" accept=".pth,.pt" hidden>
+            <span class="fp-plus">＋</span>
+            <span class="fp-name" id="pthName">.pth 파일 선택</span>
+            <span class="fp-clear" id="pthClear" role="button" aria-label="지우기">✕</span>
+          </label>
+        </div>
+        <div class="field">
+          <span>인덱스 <em>.index · 선택</em></span>
+          <label class="file-pick" for="convIndex">
+            <input type="file" id="convIndex" accept=".index" hidden>
+            <span class="fp-plus">＋</span>
+            <span class="fp-name" id="idxName">.index 파일 선택</span>
+            <span class="fp-clear" id="idxClear" role="button" aria-label="지우기">✕</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h3>변환 설정</h3><span class="chip">정밀</span></div>
+        <label class="field">
+          <span>키 조절 <b id="pitchVal">0</b> 반음</span>
+          <div class="stepper">
+            <button type="button" id="pitchDown" aria-label="한 반음 내리기">−</button>
+            <input type="range" id="convPitch" min="-12" max="12" step="1" value="0">
+            <button type="button" id="pitchUp" aria-label="한 반음 올리기">+</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>피치 알고리즘</span>
+          <div class="seg" id="convF0">
+            <button type="button" data-val="rmvpe" class="on">RMVPE</button>
+            <button type="button" data-val="fcpe">FCPE</button>
+          </div>
+        </label>
+        <label class="field">
+          <span>Index Ratio <b id="idxVal">0.5</b></span>
+          <input type="range" id="convIndexRate" min="0" max="1" step="0.05" value="0.5">
+        </label>
+        <label class="field">
+          <span>Protect <b id="protVal">0.33</b></span>
+          <input type="range" id="convProtect" min="0" max="0.5" step="0.01" value="0.33">
+        </label>
+        <label class="field">
+          <span>출력 보정 <em>숨소리 보존</em></span>
+          <div class="seg" id="convClean">
+            <button type="button" data-val="off" class="on">원본 유지</button>
+            <button type="button" data-val="light">라이트 노이즈 제거</button>
+          </div>
+        </label>
+        <button id="btnConvert" class="btn btn-primary btn-block" type="button" disabled>AI 커버 변환 실행</button>
+      </div>
+    </div>
+
+    <div class="card glass" id="convProgressCard">
+      <div class="card-head"><h3>진행 상황</h3><span id="convStage" class="stage-label">대기 중</span></div>
+      <div class="meter"><div class="meter-fill" id="convBar" style="width:0%"></div></div>
+      <div class="meter-meta"><span id="convPct">0%</span><span id="convEta">—</span></div>
+      <pre class="log" id="convLog" aria-live="polite">변환 로그가 여기에 표시됩니다.</pre>
+    </div>
+
+    <p class="hint" id="convHint">백엔드가 연결되면 변환이 활성화됩니다. 모델은 학습 탭에서 만들거나 .pth 파일을 직접 올리세요.</p>
+
+    <div class="card glass" id="convResultCard" hidden>
+      <div class="card-head"><h3>변환 결과</h3><span class="chip chip-accent">AI Vocal</span></div>
+      <canvas class="wave" id="waveConv" height="76"></canvas>
+      <audio id="convResultAudio" controls preload="metadata" class="mini-audio"></audio>
+      <div class="stem-send">
+        <a class="btn btn-ghost small" id="dlConv" download>WAV 저장</a>
+        <button class="btn btn-small" data-send="conv:mix" type="button">믹싱으로 보내기</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 4. MIX ============ -->
+  <section class="panel" id="panel-mix" role="tabpanel" aria-labelledby="tab-mix" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>보컬 믹싱 <em>Mix</em></h2>
+        <p>Waves 스타일 5단 보컬 체인. 브라우저에서 바로 듣고 WAV로 뽑고, 코랩 GPU로 정밀 마스터링.</p>
+      </div>
+      <span class="chip chip-live">오프라인 동작</span>
+    </div>
+
+    <div class="automix glass" id="autoMixCard">
+      <div class="automix-copy">
+        <h3>MR 자동 매칭 믹싱</h3>
+        <p>보컬과 MR의 음량·스펙트럼·다이내믹스를 분석해 게인, EQ, 컴프, 리버브, 오토튠 키까지 한 번에 맞춥니다.</p>
+      </div>
+      <button id="btnAutoMix" class="btn automix-btn" type="button" disabled>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.8L19 9.7l-4.2 3.4L15.6 19 12 16.2 8.4 19l.8-5.9L5 9.7l5.1-1.9z"/></svg>
+        MR 자동 매칭 믹싱
+      </button>
+      <div class="automix-report" id="autoMixReport" hidden></div>
+    </div>
+
+    <div class="transport glass" id="transport">
+      <button id="btnPlay" class="play-btn" type="button" aria-label="재생">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>
+      </button>
+      <div class="transport-time">
+        <strong id="mixTime">0:00.0</strong>
+        <span id="mixDur">/ 0:00.0</span>
+      </div>
+      <div class="transport-sources" id="mixSrcBadges">
+        <span class="src-dot" data-src="vocal" title="보컬">V</span>
+        <span class="src-dot" data-src="inst" title="MR">MR</span>
+      </div>
+      <div class="transport-right">
+        <button id="btnRender" class="btn btn-primary small" type="button" disabled>WAV 렌더</button>
+      </div>
+    </div>
+
+    <div class="mix-sources">
+      <div class="card glass src-card">
+        <div class="card-head"><h3>보컬</h3><span class="chip chip-accent">Vocal</span></div>
+        <label class="drop drop-xs" for="mixVocalFile">
+          <input type="file" id="mixVocalFile" accept="audio/*,.wav,.mp3,.flac,.m4a" hidden>
+          <span class="drop-title" id="mixVocalName">보컬 파일 선택</span>
+        </label>
+        <canvas class="wave wave-sm" id="waveMixVocal" height="54"></canvas>
+        <label class="field tight"><span>볼륨 <b id="vocalGainVal">0.0 dB</b></span>
+          <input type="range" id="vocalGain" min="-24" max="12" step="0.5" value="0">
+        </label>
+      </div>
+      <div class="card glass src-card">
+        <div class="card-head"><h3>MR (반주)</h3><span class="chip chip-muted">Instrumental</span></div>
+        <label class="drop drop-xs" for="mixInstFile">
+          <input type="file" id="mixInstFile" accept="audio/*,.wav,.mp3,.flac,.m4a" hidden>
+          <span class="drop-title" id="mixInstName">MR 파일 선택</span>
+        </label>
+        <canvas class="wave wave-sm" id="waveMixInst" height="54"></canvas>
+        <label class="field tight"><span>볼륨 <b id="instGainVal">0.0 dB</b></span>
+          <input type="range" id="instGain" min="-24" max="12" step="0.5" value="0">
+        </label>
+      </div>
+    </div>
+
+    <div class="presets">
+      <span class="presets-label">원탭 체인</span>
+      <div class="preset-row" id="presetRow">
+        <button class="preset" data-preset="kpop" type="button">K-POP 보컬</button>
+        <button class="preset" data-preset="ballad" type="button">발라드 에코</button>
+        <button class="preset" data-preset="trap" type="button">힙합/트랩 타이트</button>
+        <button class="preset" data-preset="live" type="button">라이브 홀</button>
+      </div>
+    </div>
+
+    <div class="chain" id="vocalChain">
+
+      <!-- 01 Clarity -->
+      <article class="mod glass" data-mod="clarity">
+        <header class="mod-head">
+          <span class="mod-idx">01</span>
+          <div class="mod-title"><h3>Clarity / De-Noise</h3><p>로우컷 · 게이트 · 정밀 노이즈 제거</p></div>
+          <label class="switch" aria-label="Clarity 켜기"><input type="checkbox" id="modClarity" checked><span class="knob"></span></label>
+        </header>
+        <div class="mod-body">
+          <label class="ctl"><span>로우컷 <b id="lowcutVal">80 Hz</b></span>
+            <input type="range" id="lowcut" min="20" max="200" step="1" value="80"></label>
+          <label class="ctl"><span>게이트 <b id="gateVal">-55 dB</b></span>
+            <input type="range" id="gate" min="-80" max="-20" step="1" value="-55"></label>
+          <label class="ctl-row"><span>정밀 노이즈 제거 <em>서버</em></span>
+            <label class="switch sm"><input type="checkbox" id="preciseDenoise"><span class="knob"></span></label></label>
+        </div>
+      </article>
+
+      <!-- 02 Tune -->
+      <article class="mod glass" data-mod="tune">
+        <header class="mod-head">
+          <span class="mod-idx">02</span>
+          <div class="mod-title"><h3>Tune / Auto-Key</h3><p>자동 키 감지 · 오토튠</p></div>
+          <label class="switch" aria-label="Tune 켜기"><input type="checkbox" id="modTune" checked><span class="knob"></span></label>
+        </header>
+        <div class="mod-body">
+          <div class="key-row">
+            <label class="field tight"><span>키</span>
+              <select id="tuneKey">
+                <option value="auto" selected>자동 감지</option>
+                <option>C</option><option>C#</option><option>D</option><option>D#</option>
+                <option>E</option><option>F</option><option>F#</option><option>G</option>
+                <option>G#</option><option>A</option><option>A#</option><option>B</option>
+              </select>
+            </label>
+            <label class="field tight"><span>스케일</span>
+              <select id="tuneScale"><option value="major">Major</option><option value="minor">Minor</option></select>
+            </label>
+            <button class="btn btn-ghost small" id="btnDetectKey" type="button" disabled>MR에서 감지</button>
+          </div>
+          <div class="key-result" id="keyResult" hidden>감지된 키 <strong id="keyText">—</strong></div>
+          <label class="ctl"><span>Speed <em>자연 ↔ 하드튠</em> <b id="tuneSpeedVal">45</b></span>
+            <input type="range" id="tuneSpeed" min="0" max="100" step="1" value="45"></label>
+          <label class="ctl"><span>강도 <b id="tuneAmountVal">100%</b></span>
+            <input type="range" id="tuneAmount" min="0" max="100" step="1" value="100"></label>
+          <p class="mod-note" id="tuneNote">브라우저 미리듣기는 원음 그대로, 오토튠은 서버 마스터링에서 적용됩니다.</p>
+        </div>
+      </article>
+
+      <!-- 03 EQ -->
+      <article class="mod glass" data-mod="eq">
+        <header class="mod-head">
+          <span class="mod-idx">03</span>
+          <div class="mod-title"><h3>Tone EQ</h3><p>HPF · Low · Mud · Presence · Air</p></div>
+          <label class="switch" aria-label="EQ 켜기"><input type="checkbox" id="modEq" checked><span class="knob"></span></label>
+        </header>
+        <div class="mod-body">
+          <div class="eq-wrap">
+            <canvas id="eqCurve" height="132" aria-label="EQ 주파수 응답 커브"></canvas>
+            <div class="eq-axis"><span>20</span><span>100</span><span>1k</span><span>10k</span><span>20k</span></div>
+          </div>
+          <div class="ctl"><span>HPF <em>Clarity 연동</em> <b id="eqHpVal">80 Hz</b></span>
+            <input type="range" id="eqHp" min="20" max="200" step="1" value="80"></div>
+          <div class="ctl"><span>Low <em>120 Hz</em> <b id="eqLowVal">0.0 dB</b></span>
+            <input type="range" id="eqLow" min="-12" max="12" step="0.5" value="0"></div>
+          <div class="ctl"><span>Mud <em>350 Hz</em> <b id="eqMudVal">0.0 dB</b></span>
+            <input type="range" id="eqMud" min="-12" max="12" step="0.5" value="0"></div>
+          <div class="ctl"><span>Presence <em>3.2 kHz</em> <b id="eqPresVal">0.0 dB</b></span>
+            <input type="range" id="eqPres" min="-12" max="12" step="0.5" value="0"></div>
+          <div class="ctl"><span>Air <em>10 kHz</em> <b id="eqAirVal">0.0 dB</b></span>
+            <input type="range" id="eqAir" min="-12" max="12" step="0.5" value="0"></div>
+        </div>
+      </article>
+
+      <!-- 04 Comp -->
+      <article class="mod glass" data-mod="comp">
+        <header class="mod-head">
+          <span class="mod-idx">04</span>
+          <div class="mod-title"><h3>Vocal Comp</h3><p>레벨 균일화 · 리미터</p></div>
+          <label class="switch" aria-label="컴프레서 켜기"><input type="checkbox" id="modComp" checked><span class="knob"></span></label>
+        </header>
+        <div class="mod-body">
+          <label class="ctl"><span>컴프레션 <b id="compVal">45</b></span>
+            <input type="range" id="compAmount" min="0" max="100" step="1" value="45"></label>
+          <label class="ctl"><span>메이크업 <b id="makeupVal">+2.0 dB</b></span>
+            <input type="range" id="makeup" min="-6" max="12" step="0.5" value="2"></label>
+          <label class="ctl-row"><span>마스터 리미터 <em>-1 dBTP</em></span>
+            <label class="switch sm"><input type="checkbox" id="modLimiter" checked><span class="knob"></span></label></label>
+        </div>
+      </article>
+
+      <!-- 05 Space -->
+      <article class="mod glass" data-mod="space">
+        <header class="mod-head">
+          <span class="mod-idx">05</span>
+          <div class="mod-title"><h3>Space / Reverb</h3><p>Valhalla 스타일 리버브</p></div>
+          <label class="switch" aria-label="리버브 켜기"><input type="checkbox" id="modSpace" checked><span class="knob"></span></label>
+        </header>
+        <div class="mod-body">
+          <div class="seg mode-seg" id="revMode">
+            <button type="button" data-val="hall" class="on">Concert Hall</button>
+            <button type="button" data-val="plate">Bright Plate</button>
+            <button type="button" data-val="ambient">Dreamy Ambient</button>
+          </div>
+          <label class="ctl"><span>Mix <b id="revMixVal">18%</b></span>
+            <input type="range" id="revMix" min="0" max="100" step="1" value="18"></label>
+          <label class="ctl"><span>Decay <b id="revDecayVal">2.4 s</b></span>
+            <input type="range" id="revDecay" min="0.3" max="10" step="0.1" value="2.4"></label>
+          <label class="ctl"><span>Pre-Delay <b id="revPreVal">24 ms</b></span>
+            <input type="range" id="revPre" min="0" max="200" step="1" value="24"></label>
+          <div class="rev-visual"><canvas id="revCanvas" height="56"></canvas></div>
+          <div class="rev-caption"><span id="revCaption">Concert Hall · 2.4 s · 24 ms pre-delay</span><em>IR · ConvolverNode</em></div>
+        </div>
+      </article>
+    </div>
+
+    <div class="grid-2 mix-bottom">
+      <div class="card glass">
+        <div class="card-head"><h3>싱크 · 마스터</h3><span class="chip">출력</span></div>
+        <label class="field tight"><span>싱크 오프셋 <b id="offsetVal">0 ms</b></span>
+          <input type="range" id="syncOffset" min="-500" max="500" step="5" value="0"></label>
+        <label class="field tight"><span>목표 피크 <b id="peakVal">-1.0 dB</b></span>
+          <input type="range" id="targetPeak" min="-6" max="0" step="0.5" value="-1"></label>
+        <label class="field tight"><span>출력 포맷</span>
+          <select id="mixFormat">
+            <option value="wav24" selected>WAV 24-bit 48 kHz</option>
+            <option value="wav16">WAV 16-bit 44.1 kHz</option>
+          </select>
+        </label>
+        <button id="btnServerMaster" class="btn btn-ghost btn-block" type="button" disabled>
+          서버 정밀 마스터링 (오토튠 · 노이즈 제거)
+        </button>
+      </div>
+
+      <div class="card glass">
+        <div class="card-head"><h3>결과</h3><span class="chip chip-accent" id="mixResultChip">—</span></div>
+        <div class="mix-empty" id="mixEmpty">
+          <p>보컬과 MR을 넣고 <b>WAV 렌더</b>를 누르면 합본이 만들어집니다.</p>
+          <small>브라우저 렌더는 서버 없이도 즉시 동작합니다.</small>
+        </div>
+        <canvas class="wave" id="waveMixOut" height="76" hidden></canvas>
+        <audio id="mixResultAudio" controls class="mini-audio" hidden></audio>
+        <div class="stem-send" id="mixResultActions" hidden>
+          <a class="btn btn-ghost small" id="dlMix" download>WAV 저장</a>
+          <span class="chip chip-muted" id="mixResultMeta">—</span>
+        </div>
+        <pre class="log log-sm" id="mixLog" hidden></pre>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ===== modals ===== -->
+<div class="modal-backdrop" id="modal" hidden>
+  <div class="modal glass" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <header class="modal-head">
+      <h3 id="modalTitle">코랩 GPU 연결</h3>
+      <button class="icon-btn" id="modalClose" type="button" aria-label="닫기">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </header>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
+<footer class="foot">
+  <span>Mel-Band RoFormer · Applio RVC v2 · RMVPE</span>
+  <span id="footVer">ENP RVC v1.0</span>
+</footer>
+
+<template id="tplGuide">
+  <div class="guide">
+    <p class="guide-lead">무료 Google Colab <b>T4 GPU</b>에서 실제 분리·학습·변환 엔진을 돌리고, 그 주소를 여기에 붙이면 됩니다.</p>
+    <ol class="guide-steps">
+      <li><span class="step-n">1</span><div><b>노트북 열기</b><p>아래 버튼으로 <code>colab_enp_rvc.ipynb</code>를 내려받아 <code>colab.research.google.com</code> → 파일 → 노트북 업로드로 엽니다.</p></div></li>
+      <li><span class="step-n">2</span><div><b>GPU 켜기</b><p>런타임 → 런타임 유형 변경 → 하드웨어 가속기 <b>T4 GPU</b>.</p></div></li>
+      <li><span class="step-n">3</span><div><b>1번 셀부터 순서대로 실행</b><p>설치에 5~10분 걸립니다. 마지막 셀이 <code>https://....trycloudflare.com</code> 주소를 출력합니다.</p></div></li>
+      <li><span class="step-n">4</span><div><b>주소를 붙여넣고 연결 테스트</b><p>세션을 새로 시작하면 주소가 매번 바뀝니다. 탭이 꺼지면 코랩도 멈춥니다.</p></div></li>
+    </ol>
+    <div class="guide-actions">
+      <a class="btn btn-primary" href="backend/colab_enp_rvc.ipynb" download>colab_enp_rvc.ipynb 내려받기</a>
+      <a class="btn btn-ghost" href="backend/README.md" target="_blank" rel="noopener">백엔드 설명서</a>
+    </div>
+    <details class="guide-details">
+      <summary>로컬 PC에서 돌리기 (NVIDIA GPU)</summary>
+      <pre>cd backend
+pip install -r requirements.txt
+python server.py --port 8000
+# 웹 스튜디오에서 http://127.0.0.1:8000 입력</pre>
+    </details>
+    <p class="guide-note">엔진: audio-separator(Mel-Band RoFormer) · Applio(RVC v2, RMVPE/RefineGAN) · librosa/pyworld/noisereduce 마스터링</p>
+  </div>
+</template>
+
+<script src="js/wave.js?v=2"></script>
+<script src="js/mix.js?v=2"></script>
+<script src="js/app.js?v=2"></script>
+</body>
+</html>

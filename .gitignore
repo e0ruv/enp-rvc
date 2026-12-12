@@ -1,0 +1,11 @@
+# 작업용 스크립트·스크린샷 (배포 대상 아님)
+work/
+preview-*.png
+
+# OS / 에디터
+.DS_Store
+Thumbs.db
+
+# Python (코랩 백엔드 보조)
+__pycache__/
+*.pyc
