@@ -23,6 +23,9 @@
     health: null,
     tab: 'separate',
     files: { sep: null, conv: null, vocal: null, inst: null },
+    /* multi-file upload: each item = { id, file, name, size, state, note } */
+    queues: { sep: [], conv: [] },
+    qrun: { sep: null, conv: null },
     buffers: { sepVocal: null, sepInst: null, conv: null, vocal: null, inst: null },
     blobs: { sepVocal: null, sepInst: null, conv: null },
     peaks: { sepVocal: null, sepInst: null, conv: null, vocal: null, inst: null, out: null },
@@ -87,8 +90,8 @@
     pill.dataset.state = state;
     $('connLabel').textContent = label;
     S.connected = state === 'on';
-    $('btnSeparate').disabled = !S.connected || !S.files.sep || S.busy.sep;
-    $('btnTrain').disabled = !S.connected || !S.files.trainFiles || S.busy.train;
+    $('btnSeparate').disabled = !S.connected || !S.queues.sep.length || S.busy.sep;
+    $('btnTrain').disabled = !S.connected || !(S.files.trainFiles || []).length || S.busy.train;
     updateConvReady();
     $('btnServerMaster').disabled = !S.connected || !(engine.buffers.vocal || engine.buffers.inst);
     $('btnDetectKey').disabled = !S.connected || !engine.buffers.inst;
@@ -199,12 +202,17 @@
     }[kind];
     if (!map) return;
     const pct = Math.max(0, Math.min(100, Math.round(job.progress || 0)));
-    $(map.bar).style.width = pct + '%';
-    $(map.pct).textContent = pct + '%';
-    $(map.stage).textContent = job.stage || (job.status === 'done' ? '완료' : '진행 중');
+    const qr = S.qrun[kind];
+    const many = !!(qr && qr.n > 1);
+    // 여러 곡 대기열에서는 막대를 전체 진행률로 보여 준다 (2/3곡 중 50% → 50%)
+    const barPct = many ? Math.min(100, Math.round(((qr.i + pct / 100) / qr.n) * 100)) : pct;
+    $(map.bar).style.width = barPct + '%';
+    $(map.pct).textContent = barPct + '%';
+    $(map.stage).textContent = (many ? (qr.i + 1) + '/' + qr.n + ' · ' : '') +
+      (job.stage || (job.status === 'done' ? '완료' : '진행 중'));
     if (job.log) {
       const el = $(map.log);
-      el.textContent = job.log;
+      el.textContent = (many ? '[' + (qr.i + 1) + '/' + qr.n + '] ' + qr.name + '\n' : '') + job.log;
       el.scrollTop = el.scrollHeight;
     }
     const elapsed = (Date.now() - started) / 1000;
@@ -246,12 +254,138 @@
   }
 
   /* ======================= SEPARATE tab ======================= */
+  /* ================= multi-file queue (분리 · 변환 공통) ================= */
+  let qseq = 0;
+  const Q_STATE = { ready: '대기', run: '진행 중', done: '완료', error: '실패' };
+
+  function mkQueueItem(f, opts) {
+    return {
+      id: 'q' + (++qseq), file: f, name: f.name, size: f.size,
+      state: 'ready', note: '', result: null, srcLabel: (opts && opts.srcLabel) || ''
+    };
+  }
+  function queueBytes(q) { return q.reduce((n, it) => n + (it.size || 0), 0); }
+
+  function renderQueue(kind) {
+    const q = S.queues[kind];
+    const multi = q.length > 1;
+    const listEl = $(kind + 'Queue');
+    const headEl = $(kind + 'QueueHead');
+    const cntEl = $(kind + 'QueueCount');
+    if (headEl) headEl.hidden = !multi;
+    if (cntEl) cntEl.textContent = q.length + '곡 · ' + util.fmtBytes(queueBytes(q));
+    if (!listEl) return;
+    listEl.hidden = !multi;
+    listEl.innerHTML = '';
+    if (!multi) return;
+    q.forEach(it => {
+      const li = document.createElement('li');
+      li.dataset.state = it.state;
+      li.dataset.qi = it.id;
+      li.innerHTML = '<b class="q-name">' + util.esc(it.name) + '</b>' +
+        '<span class="q-size">' + util.fmtBytes(it.size) + '</span>' +
+        '<em class="q-state">' + (Q_STATE[it.state] || '') + '</em>' +
+        '<button class="q-del" type="button" aria-label="목록에서 빼기"' +
+        (it.state === 'run' ? ' disabled' : '') + '>✕</button>';
+      listEl.appendChild(li);
+    });
+  }
+
+  function bindQueueList(kind, onRemove) {
+    const listEl = $(kind + 'Queue');
+    if (listEl && !listEl.dataset.bound) {
+      listEl.dataset.bound = '1';
+      listEl.addEventListener('click', e => {
+        const btn = e.target.closest && e.target.closest('.q-del');
+        if (!btn || btn.disabled) return;
+        const li = btn.closest('li');
+        const it = S.queues[kind].find(x => x.id === (li && li.dataset.qi));
+        if (it) onRemove(it);
+      });
+    }
+    const clearBtn = $(kind + 'QueueClear');
+    if (clearBtn && !clearBtn.dataset.bound) {
+      clearBtn.dataset.bound = '1';
+      clearBtn.addEventListener('click', () => onRemove(null));
+    }
+  }
+
+  /* 결과 파일은 누를 때만 받아 둔다 (여러 곡을 한꺼번에 메모리에 올리지 않도록) */
+  async function fetchAsFile(url, name) {
+    const r = await fetch(url);
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    const blob = await r.blob();
+    return new File([blob], name || 'audio.wav', { type: blob.type || 'audio/wav' });
+  }
+
+  function addQueueError(listId, it, msg) {
+    const list = $(listId);
+    if (!list) return;
+    list.hidden = false;
+    const p = document.createElement('p');
+    p.className = 'q-err';
+    p.innerHTML = '<b>✕ ' + util.esc(it.name) + '</b><span>' + util.esc(msg) + '</span>';
+    list.appendChild(p);
+  }
+
+  /* ======================= SEPARATE tab ======================= */
   const sepFileInput = $('sepFile');
-  on(sepFileInput, 'change', async e => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
-    await useSepFile(f);
+  on(sepFileInput, 'change', e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    addSepFiles(files);
+    sepFileInput.value = '';
   });
+
+  function addSepFiles(files) {
+    if (!files || !files.length) return;
+    const items = files.map(mkQueueItem);
+    // 분리 중에 더 고르면 뒤에 붙이고, 아니면 새로 고른 묶음으로 바꿉니다.
+    S.queues.sep = (S.busy.sep && S.queues.sep.length) ? S.queues.sep.concat(items) : items;
+    syncSepQueue();
+    util.toast(S.queues.sep.length === 1 ? '음원을 불러왔습니다' : S.queues.sep.length + '곡을 대기열에 담았습니다', 'ok');
+  }
+
+  function syncSepQueue() {
+    const q = S.queues.sep;
+    S.files.sep = q.length ? q[0].file : null;
+    if (!q.length) {
+      resetSepEmpty();
+    } else if (q.length === 1) {
+      useSepFile(q[0].file);
+    } else {
+      $('sepDropTitle').textContent = '다른 음원으로 교체';
+      $('sepDrop').classList.add('compact');
+      $('sepTrack').hidden = true;
+      $('sepAudio').removeAttribute('src');
+      $('sepResults').hidden = true;
+      $('sepFileName').textContent = '—';
+      $('sepFileMeta').textContent = '—';
+    }
+    renderQueue('sep');
+    const lbl = $('btnSeparate').querySelector('span');
+    if (lbl) lbl.textContent = q.length > 1 ? q.length + '곡 분리 실행' : '보컬 분리 실행';
+    $('btnSeparate').disabled = !S.connected || S.busy.sep || !q.length;
+  }
+
+  function resetSepEmpty() {
+    S.files.sep = null;
+    $('sepFile').value = '';
+    $('sepTrack').hidden = true;
+    $('sepDrop').classList.remove('compact');
+    $('sepDropTitle').textContent = '음원을 여기에 끌어다 놓기';
+    $('sepAudio').removeAttribute('src');
+    $('sepResults').hidden = true;
+    $('btnSeparate').disabled = true;
+  }
+
+  function removeSepItem(it) {
+    if (it && it.state === 'run') return util.toast('분리 중인 곡은 지울 수 없습니다.', 'err');
+    if (!it && S.busy.sep) return util.toast('분리 중에는 전체를 지울 수 없습니다.', 'err');
+    S.queues.sep = it ? S.queues.sep.filter(x => x !== it) : [];
+    syncSepQueue();
+  }
+  bindQueueList('sep', removeSepItem);
 
   async function useSepFile(f) {
     S.files.sep = f;
@@ -272,20 +406,76 @@
     saveLS();
   }
 
-  on($('sepClear'), 'click', () => {
-    S.files.sep = null;
-    $('sepFile').value = '';
-    $('sepTrack').hidden = true;
-    $('sepDropTitle').textContent = '음원을 여기에 끌어다 놓기';
+  on($('sepClear'), 'click', () => removeSepItem(null));
+
+  enableDrop($('sepDrop'), files => addSepFiles(files), 'sepDrop', true);
+
+  on($('btnSeparate'), 'click', () => runSepQueue());
+
+  async function runSepQueue() {
+    const q = S.queues.sep;
+    if (!q.length || !S.connected || S.busy.sep) return;
+    if (q.length === 1) return runSepOne(q[0]);
+
+    S.busy.sep = true;
     $('btnSeparate').disabled = true;
     $('sepResults').hidden = true;
-    $('sepAudio').removeAttribute('src');
-  });
+    const resEl = $('sepQueueResults');
+    resEl.hidden = false;
+    resEl.innerHTML = '';
+    q.forEach(it => { it.state = 'ready'; it.note = ''; });
+    const n = q.length;
+    let ok = 0, fail = 0;
+    $('sepLog').textContent = n + '곡을 순서대로 분리합니다.';
+    $('sepStage').textContent = '0/' + n;
+    $('sepBar').style.width = '0%';
+    $('sepPct').textContent = '0%';
 
-  enableDrop($('sepDrop'), f => useSepFile(f), 'sepDrop');
+    for (let i = 0; i < n; i++) {
+      const it = q[i];
+      it.state = 'run';
+      renderQueue('sep');
+      S.qrun.sep = { i, n, name: it.name };
+      $('sepStage').textContent = (i + 1) + '/' + n + ' · 업로드 중…';
+      $('sepBar').style.width = Math.round((i / n) * 100) + '%';
+      $('sepPct').textContent = Math.round((i / n) * 100) + '%';
+      try {
+        const res = await separateOneFile(it);
+        it.state = 'done';
+        ok++;
+        addSepResultCard(it, res);
+      } catch (e) {
+        it.state = 'error';
+        it.note = e.message;
+        fail++;
+        $('sepLog').textContent = '[' + (i + 1) + '/' + n + '] ' + it.name + '\n[오류] ' + e.message;
+        addQueueError('sepQueueResults', it, e.message);
+      }
+      renderQueue('sep');
+    }
 
-  on($('btnSeparate'), 'click', async () => {
-    if (!S.files.sep || !S.connected) return;
+    S.qrun.sep = null;
+    S.busy.sep = false;
+    $('btnSeparate').disabled = !S.connected || !S.queues.sep.length;
+    $('sepStage').textContent = '완료 ' + ok + '/' + n + (fail ? ' · 실패 ' + fail : '');
+    $('sepBar').style.width = '100%';
+    $('sepPct').textContent = '100%';
+    $('sepEta').textContent = fail ? '오류 ' + fail + '곡' : '완료';
+    util.toast('보컬 분리 완료 · ' + ok + '곡' + (fail ? ' (실패 ' + fail + '곡)' : ''), fail ? 'err' : 'ok', 4200);
+  }
+
+  async function separateOneFile(it) {
+    const fd = new FormData();
+    fd.append('audio', it.file, it.file.name);
+    fd.append('model', $('sepModel').value);
+    fd.append('dereverb', $('sepDereverb').value || '');
+    fd.append('sample_rate', $('sepSampleRate').value);
+    const job = await postForm('/separate', fd, 20 * 60000);
+    const done = await pollJob(job.job_id, 'sep');
+    return done.result || {};
+  }
+
+  async function runSepOne(it) {
     S.busy.sep = true;
     $('btnSeparate').disabled = true;
     $('sepStage').textContent = '업로드 중…';
@@ -293,16 +483,12 @@
     $('sepBar').style.width = '2%';
     $('sepPct').textContent = '2%';
     $('sepResults').hidden = true;
+    const qres = $('sepQueueResults');
+    if (qres) { qres.hidden = true; qres.innerHTML = ''; }
     const t0 = Date.now();
     try {
-      const fd = new FormData();
-      fd.append('audio', S.files.sep, S.files.sep.name);
-      fd.append('model', $('sepModel').value);
-      fd.append('dereverb', $('sepDereverb').value || '');
-      fd.append('sample_rate', $('sepSampleRate').value);
-      const job = await postForm('/separate', fd, 20 * 60000);
-      const done = await pollJob(job.job_id, 'sep');
-      await applySepResult(done.result, t0);
+      const res = await separateOneFile(it);
+      await applySepResult(res, t0);
       util.toast('보컬 분리 완료', 'ok');
     } catch (e) {
       $('sepStage').textContent = '오류';
@@ -310,9 +496,9 @@
       util.toast('분리 실패: ' + e.message, 'err', 4200);
     } finally {
       S.busy.sep = false;
-      $('btnSeparate').disabled = !S.connected || !S.files.sep;
+      $('btnSeparate').disabled = !S.connected || !S.queues.sep.length;
     }
-  });
+  }
 
   async function applySepResult(res, t0) {
     const v = absUrl(res.vocals);
@@ -336,6 +522,71 @@
     if (si) { S.buffers.sepInst = si.buffer; S.peaks.sepInst = ENP.Wave.peaks(si.buffer); drawWaveEl('waveSepInst', 'sepInst', { muted: true }); }
     $('sepVocalChip').textContent = 'Vocals · ' + (st ? util.fmtTime(st.buffer.duration) : '');
     $('sepInstChip').textContent = 'Instrumental';
+  }
+
+  /* 여러 곡 분리 결과 — 곡마다 한 장씩 결과 목록에 쌓습니다 */
+  function addSepResultCard(it, res) {
+    const resEl = $('sepQueueResults');
+    if (!resEl) return;
+    const vocalUrl = absUrl(res.vocals);
+    const instUrl = absUrl(res.instrumental);
+    const base = it.name.replace(/\.[^.]+$/, '');
+    const vocalName = res.vocals_name || (base + '_vocals.wav');
+    const instName = res.instrumental_name || (base + '_instrumental.wav');
+    it.result = { vocalUrl, instUrl, vocalName, instName };
+
+    const card = document.createElement('article');
+    card.className = 'q-result glass';
+    card.dataset.qi = it.id;
+    card.innerHTML =
+      '<header><div class="q-result-title"><b>' + util.esc(it.name) + '</b>' +
+        '<span>' + util.esc(vocalName) + ' · ' + util.esc(instName) +
+        (res.elapsed ? ' · ' + Math.round(res.elapsed) + '초' : '') + '</span></div>' +
+        '<span class="chip chip-accent">완료</span></header>' +
+      '<audio class="mini-audio" controls preload="none" src="' + util.esc(vocalUrl) + '"></audio>' +
+      '<div class="seg q-src"><button type="button" data-src="vocal" class="on">보컬</button>' +
+        '<button type="button" data-src="inst">MR</button></div>' +
+      '<div class="stem-actions">' +
+        '<a class="btn btn-ghost small" href="' + util.esc(vocalUrl) + '" download="' + util.esc(vocalName) + '">보컬 WAV 저장</a>' +
+        '<a class="btn btn-ghost small" href="' + util.esc(instUrl) + '" download="' + util.esc(instName) + '">MR WAV 저장</a>' +
+      '</div>' +
+      '<div class="stem-send">' +
+        '<button class="btn btn-small" type="button" data-act="to-conv">변환으로 보내기</button>' +
+        '<button class="btn btn-small" type="button" data-act="vocal-mix">보컬 → 믹싱</button>' +
+        '<button class="btn btn-small" type="button" data-act="inst-mix">MR → 믹싱</button>' +
+      '</div>';
+
+    const audio = card.querySelector('audio');
+    card.querySelectorAll('.q-src button').forEach(b => on(b, 'click', () => {
+      card.querySelectorAll('.q-src button').forEach(x => x.classList.toggle('on', x === b));
+      audio.src = b.dataset.src === 'inst' ? instUrl : vocalUrl;
+      audio.play().catch(() => {});
+    }));
+
+    card.querySelectorAll('[data-act]').forEach(b => on(b, 'click', async () => {
+      const act = b.dataset.act;
+      b.disabled = true;
+      try {
+        if (act === 'to-conv') {
+          const f = await fetchAsFile(vocalUrl, vocalName);
+          addConvFiles([f], { append: true, srcLabel: '분리된 보컬' });
+          setTab('convert');
+          util.toast('보컬을 변환 대기열에 넣었습니다', 'ok');
+        } else {
+          const isVocal = act === 'vocal-mix';
+          const f = await fetchAsFile(isVocal ? vocalUrl : instUrl, isVocal ? vocalName : instName);
+          await loadMixFile(f, isVocal ? 'vocal' : 'inst');
+          setTab('mix');
+          util.toast((isVocal ? '보컬' : 'MR') + '을 믹싱 탭으로 보냈습니다', 'ok');
+        }
+      } catch (e) {
+        util.toast('전달 실패: ' + e.message, 'err');
+      } finally {
+        b.disabled = false;
+      }
+    }));
+
+    resEl.appendChild(card);
   }
 
   async function fetchStem(url, key) {
@@ -413,14 +664,7 @@
         if (from === 'vocal' && to === 'convert') {
           if (!S.buffers.sepVocal) return util.toast('먼저 분리를 실행하세요.', 'err');
           const f = await fetchToFile($('dlSepVocal').href, ($('dlSepVocal').download || 'vocals.wav'), 'sepVocal');
-          S.files.conv = f;
-          $('convTrack').hidden = false;
-          $('convFileName').textContent = f.name;
-          $('convFileMeta').textContent = util.fmtTime(S.buffers.sepVocal.duration) + ' · ' + util.fmtBytes(f.size);
-          $('convSrcChip').textContent = '분리된 보컬';
-          $('convAudio').hidden = false;
-          $('convAudio').src = URL.createObjectURL(f);
-          $('btnConvert').disabled = !S.connected;
+          await addConvFiles([f], { append: true, srcLabel: '분리된 보컬' });
           setTab('convert');
           util.toast('분리한 보컬을 변환 탭으로 보냈습니다', 'ok');
         } else if (from === 'vocal' && to === 'mix') {
@@ -465,37 +709,51 @@
   on(trainInput, 'change', e => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
-    S.files.trainFiles = files;
-    renderTrainFiles(files);
-    $('btnTrain').disabled = !S.connected;
+    addTrainFiles(files);
+    trainInput.value = '';
+  });
+  enableDrop($('trainDrop'), files => addTrainFiles(files), 'trainDrop', true);
+
+  /* 여러 번 나누어 골라도 기존 목록에 이어 붙입니다 (같은 파일은 한 번만) */
+  function addTrainFiles(files) {
+    if (!files || !files.length) return;
+    const key = f => f.name + '|' + f.size + '|' + (f.lastModified || 0);
+    const have = new Set((S.files.trainFiles || []).map(key));
+    const add = files.filter(f => !have.has(key(f)));
+    if (!add.length) return util.toast('이미 목록에 있는 파일입니다.', 'err');
+    S.files.trainFiles = (S.files.trainFiles || []).concat(add);
+    renderTrainFiles(S.files.trainFiles);
+    $('btnTrain').disabled = !S.connected || S.busy.train;
     if (!$('trainName').value) {
-      const guess = files[0].name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
+      const guess = add[0].name.replace(/\.[^.]+$/, '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_|_$/g, '').slice(0, 32);
       $('trainName').value = (guess && /[a-zA-Z0-9]/.test(guess)) ? guess : 'myvoice';
     }
-  });
-  enableDrop($('trainDrop'), null, 'trainDrop', files => {
-    if (!files || !files.length) return;
-    S.files.trainFiles = files;
-    renderTrainFiles(files);
-    $('btnTrain').disabled = !S.connected;
-  }, true);
+    util.toast(add.length + '개 파일을 추가했습니다 · 총 ' + S.files.trainFiles.length + '개', 'ok');
+  }
 
   function renderTrainFiles(files) {
     const list = $('trainFileList');
     list.innerHTML = '';
-    let count = 0, bytes = 0;
-    files.slice(0, 30).forEach(f => {
-      count++; bytes += f.size;
+    let bytes = files.reduce((n, f) => n + f.size, 0);
+    files.slice(0, 40).forEach(f => {
       const li = document.createElement('li');
-      li.innerHTML = '<b>' + util.esc(f.name) + '</b><span>' + util.fmtBytes(f.size) + '</span>';
+      li.innerHTML = '<b>' + util.esc(f.name) + '</b>' +
+        '<span class="q-size">' + util.fmtBytes(f.size) + '</span>' +
+        '<button class="q-del" type="button" aria-label="목록에서 빼기">✕</button>';
+      on(li.querySelector('.q-del'), 'click', e => {
+        e.preventDefault(); e.stopPropagation();
+        S.files.trainFiles = (S.files.trainFiles || []).filter(x => x !== f);
+        renderTrainFiles(S.files.trainFiles);
+        $('btnTrain').disabled = !S.connected || !S.files.trainFiles.length || S.busy.train;
+      });
       list.appendChild(li);
     });
-    if (files.length > 30) {
+    if (files.length > 40) {
       const li = document.createElement('li');
-      li.textContent = '…외 ' + (files.length - 30) + '개';
+      li.textContent = '…외 ' + (files.length - 40) + '개';
       list.appendChild(li);
     }
-    $('trainDsCount').textContent = count + '개 · ' + util.fmtBytes(bytes);
+    $('trainDsCount').textContent = files.length + '개 · ' + util.fmtBytes(bytes);
   }
 
   on($('trainEpochs'), 'input', e => {
@@ -568,7 +826,7 @@
       util.toast('학습 실패: ' + e.message, 'err', 4500);
     } finally {
       S.busy.train = false;
-      $('btnTrain').disabled = !S.connected;
+      $('btnTrain').disabled = !S.connected || !(S.files.trainFiles || []).length;
     }
   });
 
@@ -637,9 +895,54 @@
   }
 
   /* ======================= CONVERT tab ======================= */
-  on($('convFile'), 'change', async e => {
-    const f = e.target.files && e.target.files[0];
-    if (!f) return;
+  on($('convFile'), 'change', e => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+    addConvFiles(files);
+    $('convFile').value = '';
+  });
+  enableDrop($('convDrop'), files => addConvFiles(files), 'convDrop', true);
+
+  async function addConvFiles(files, opts) {
+    if (!files || !files.length) return;
+    const append = (opts && opts.append) || (S.busy.conv && S.queues.conv.length);
+    const items = files.map(f => mkQueueItem(f, opts));
+    S.queues.conv = append ? S.queues.conv.concat(items) : items;
+    await syncConvQueue();
+    util.toast(S.queues.conv.length === 1 ? '보컬 파일을 불러왔습니다' : S.queues.conv.length + '곡을 변환 대기열에 담았습니다', 'ok');
+  }
+
+  async function syncConvQueue() {
+    const q = S.queues.conv;
+    S.files.conv = q.length ? q[0].file : null;
+    if (!q.length) {
+      S.buffers.conv = null;
+      $('convFile').value = '';
+      $('convTrack').hidden = true;
+      $('convAudio').hidden = true;
+      $('convAudio').removeAttribute('src');
+      $('convFileName').textContent = '—';
+      $('convFileMeta').textContent = '—';
+      $('convSrcChip').textContent = '—';
+      $('convResultCard').hidden = true;
+    } else if (q.length === 1) {
+      await useConvFile(q[0].file, q[0].srcLabel);
+    } else {
+      S.buffers.conv = null;
+      $('convTrack').hidden = true;
+      $('convAudio').hidden = true;
+      $('convAudio').removeAttribute('src');
+      $('convFileName').textContent = '—';
+      $('convFileMeta').textContent = '—';
+      $('convSrcChip').textContent = q.length + '곡';
+      $('convResultCard').hidden = true;
+    }
+    renderQueue('conv');
+    $('btnConvert').textContent = q.length > 1 ? q.length + '곡 변환 실행' : 'AI 커버 변환 실행';
+    updateConvReady();
+  }
+
+  async function useConvFile(f, label) {
     S.files.conv = f;
     S.buffers.conv = null;
     try {
@@ -650,28 +953,20 @@
     $('convTrack').hidden = false;
     $('convFileName').textContent = f.name;
     $('convFileMeta').textContent = (S.buffers.conv ? util.fmtTime(S.buffers.conv.duration) + ' · ' : '') + util.fmtBytes(f.size);
-    $('convSrcChip').textContent = '직접 업로드';
+    $('convSrcChip').textContent = label || '직접 업로드';
     $('convAudio').hidden = false;
     $('convAudio').src = URL.createObjectURL(f);
     updateConvReady();
-  });
-  enableDrop($('convDrop'), async f => {
-    if (!f) return;
-    const dt = new DataTransfer(); dt.items.add(f);
-    $('convFile').files = dt.files;
-    S.files.conv = f;
-    try {
-      const b = await decodeFile(f);
-      S.buffers.conv = b; S.peaks.conv = ENP.Wave.peaks(b);
-    } catch (e) {}
-    $('convTrack').hidden = false;
-    $('convFileName').textContent = f.name;
-    $('convFileMeta').textContent = util.fmtBytes(f.size);
-    $('convSrcChip').textContent = '직접 업로드';
-    $('convAudio').hidden = false;
-    $('convAudio').src = URL.createObjectURL(f);
-    updateConvReady();
-  }, 'convDrop');
+  }
+
+  function removeConvItem(it) {
+    if (it && it.state === 'run') return util.toast('변환 중인 곡은 지울 수 없습니다.', 'err');
+    if (!it && S.busy.conv) return util.toast('변환 중에는 전체를 지울 수 없습니다.', 'err');
+    S.queues.conv = it ? S.queues.conv.filter(x => x !== it) : [];
+    syncConvQueue();
+  }
+  bindQueueList('conv', removeConvItem);
+
 
   on($('convPth'), 'change', () => {
     const f = $('convPth').files[0];
@@ -697,7 +992,7 @@
   on($('convModel'), 'change', () => { syncConvModelChip(); updateConvReady(); });
 
   function updateConvReady() {
-    const hasSrc = !!(S.files.conv || S.buffers.conv);
+    const hasSrc = !!(S.queues.conv.length || S.files.conv || S.buffers.conv);
     const hasModel = !!($('convModel').value || $('convPth').files[0]);
     $('btnConvert').disabled = !(S.connected && hasSrc && hasModel && !S.busy.conv);
   }
@@ -733,38 +1028,131 @@
     b.classList.add('on');
   }));
 
-  on($('btnConvert'), 'click', async () => {
+  on($('btnConvert'), 'click', () => runConvQueue());
+
+  async function runConvQueue() {
     if (!S.connected) return util.toast('백엔드를 먼저 연결하세요.', 'err');
-    let src = S.files.conv;
-    if (!src && S.buffers.conv) {
-      util.toast('보컬 파일을 다시 선택해 주세요.', 'err');
-      return;
+    const q = S.queues.conv;
+    if (!q.length) return util.toast('보컬 파일을 넣어 주세요.', 'err');
+    if (q.length === 1) return runConvOne(q[0]);
+
+    $('convResults').hidden = false;
+    const resEl = $('convResults');
+    resEl.innerHTML = '';
+    S.busy.conv = true;
+    $('btnConvert').disabled = true;
+    $('convResultCard').hidden = true;
+    q.forEach(it => { it.state = 'ready'; it.note = ''; });
+    const n = q.length;
+    let ok = 0, fail = 0;
+    $('convLog').textContent = n + '곡을 순서대로 변환합니다.';
+    $('convStage').textContent = '0/' + n;
+    $('convBar').style.width = '0%';
+    $('convPct').textContent = '0%';
+
+    for (let i = 0; i < n; i++) {
+      const it = q[i];
+      it.state = 'run';
+      renderQueue('conv');
+      S.qrun.conv = { i, n, name: it.name };
+      $('convStage').textContent = (i + 1) + '/' + n + ' · 업로드 중…';
+      $('convBar').style.width = Math.round((i / n) * 100) + '%';
+      $('convPct').textContent = Math.round((i / n) * 100) + '%';
+      try {
+        const res = await convertOneFile(it);
+        it.state = 'done';
+        ok++;
+        addConvResultCard(it, res);
+      } catch (e) {
+        it.state = 'error';
+        it.note = e.message;
+        fail++;
+        $('convLog').textContent = '[' + (i + 1) + '/' + n + '] ' + it.name + '\n[오류] ' + e.message;
+        addQueueError('convResults', it, e.message);
+      }
+      renderQueue('conv');
     }
+
+    S.qrun.conv = null;
+    S.busy.conv = false;
+    updateConvReady();
+    $('convStage').textContent = '완료 ' + ok + '/' + n + (fail ? ' · 실패 ' + fail : '');
+    $('convBar').style.width = '100%';
+    $('convPct').textContent = '100%';
+    $('convEta').textContent = fail ? '오류 ' + fail + '곡' : '완료';
+    util.toast('AI 커버 변환 완료 · ' + ok + '곡' + (fail ? ' (실패 ' + fail + '곡)' : ''), fail ? 'err' : 'ok', 4200);
+  }
+
+  async function convertOneFile(it) {
+    const fd = new FormData();
+    fd.append('audio', it.file, it.file.name || 'vocal.wav');
+    const modelId = $('convModel').value;
+    if (modelId) fd.append('model_id', modelId);
+    const pth = $('convPth').files[0];
+    if (pth) fd.append('pth', pth, pth.name);
+    const idx = $('convIndex').files[0];
+    if (idx) fd.append('index', idx, idx.name);
+    fd.append('pitch', $('convPitch').value);
+    fd.append('f0_method', document.querySelector('#convF0 button.on').dataset.val);
+    fd.append('index_rate', $('convIndexRate').value);
+    fd.append('protect', $('convProtect').value);
+    fd.append('cleanup', document.querySelector('#convClean button.on').dataset.val);
+    const job = await postForm('/convert', fd, 30 * 60000);
+    const done = await pollJob(job.job_id, 'conv');
+    return done.result || {};
+  }
+
+  /* 여러 곡 변환 결과 — 곡마다 한 장씩 결과 목록에 쌓습니다 */
+  function addConvResultCard(it, res) {
+    const resEl = $('convResults');
+    if (!resEl) return;
+    const url = absUrl(res.output);
+    const base = it.name.replace(/\.[^.]+$/, '');
+    const name = res.output_name || (base + '_ai.wav');
+    it.result = { url, name };
+    const card = document.createElement('article');
+    card.className = 'q-result glass';
+    card.dataset.qi = it.id;
+    card.innerHTML =
+      '<header><div class="q-result-title"><b>' + util.esc(it.name) + '</b>' +
+        '<span>' + util.esc(name) + (res.elapsed ? ' · ' + Math.round(res.elapsed) + '초' : '') + '</span></div>' +
+        '<span class="chip chip-accent">AI Vocal</span></header>' +
+      '<audio class="mini-audio" controls preload="none" src="' + util.esc(url) + '"></audio>' +
+      '<div class="stem-actions">' +
+        '<a class="btn btn-ghost small" href="' + util.esc(url) + '" download="' + util.esc(name) + '">WAV 저장</a>' +
+        '<button class="btn btn-small" type="button" data-act="mix">믹싱으로 보내기</button>' +
+      '</div>';
+    on(card.querySelector('[data-act="mix"]'), 'click', async e => {
+      const b = e.currentTarget;
+      b.disabled = true;
+      try {
+        const f = await fetchAsFile(url, name);
+        await loadMixFile(f, 'vocal');
+        setTab('mix');
+        util.toast('AI 보컬을 믹싱 탭으로 보냈습니다', 'ok');
+      } catch (err) {
+        util.toast('전달 실패: ' + err.message, 'err');
+      } finally {
+        b.disabled = false;
+      }
+    });
+    resEl.appendChild(card);
+  }
+
+  async function runConvOne(it) {
+    const src = it.file || S.files.conv;
     if (!src) return util.toast('보컬 파일을 넣어 주세요.', 'err');
     S.busy.conv = true;
     $('btnConvert').disabled = true;
     $('convStage').textContent = '업로드 중…';
     $('convLog').textContent = '변환 요청을 보냅니다.';
     $('convResultCard').hidden = true;
-    const t0 = Date.now();
+    const qres = $('convResults');
+    if (qres) { qres.hidden = true; qres.innerHTML = ''; }
     try {
-      const fd = new FormData();
-      fd.append('audio', src, src.name || 'vocal.wav');
-      const modelId = $('convModel').value;
-      if (modelId) fd.append('model_id', modelId);
-      const pth = $('convPth').files[0];
-      if (pth) fd.append('pth', pth, pth.name);
-      const idx = $('convIndex').files[0];
-      if (idx) fd.append('index', idx, idx.name);
-      fd.append('pitch', $('convPitch').value);
-      fd.append('f0_method', document.querySelector('#convF0 button.on').dataset.val);
-      fd.append('index_rate', $('convIndexRate').value);
-      fd.append('protect', $('convProtect').value);
-      fd.append('cleanup', document.querySelector('#convClean button.on').dataset.val);
-      const job = await postForm('/convert', fd, 30 * 60000);
-      const done = await pollJob(job.job_id, 'conv');
-      const url = absUrl(done.result.output);
-      const name = done.result.output_name || 'ai-vocal.wav';
+      const res = await convertOneFile({ file: src, name: src.name });
+      const url = absUrl(res.output);
+      const name = res.output_name || 'ai-vocal.wav';
       $('convResultCard').hidden = false;
       $('dlConv').href = url;
       $('dlConv').download = name;
@@ -788,7 +1176,7 @@
       S.busy.conv = false;
       updateConvReady();
     }
-  });
+  }
 
   /* ======================= MIX tab ======================= */
   on($('mixVocalFile'), 'change', e => loadMixFile(e.target.files[0], 'vocal'));

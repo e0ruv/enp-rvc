@@ -657,3 +657,43 @@ p,h1,h2,h3,li,.drop-title,.drop-sub,.mod-title p,.mod-note,.ctl>span,.ctl-row>sp
   .drop.compact .drop-title{white-space:nowrap;font-size:12px}
   .drop.compact{padding:11px 12px;gap:9px}
 }
+
+/* ---------- multi-file queue (분리 · 변환 · 학습) ---------- */
+.q-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0 0}
+.q-list{margin:8px 0 0;max-height:250px}
+.q-list li{gap:8px}
+.q-list .q-name{flex:1;min-width:0}
+.q-list .q-size{font-size:10.5px;color:var(--muted-2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.q-list .q-state{font-style:normal;font-size:10px;letter-spacing:.04em;color:var(--muted-2);white-space:nowrap;padding:2px 7px;border-radius:999px;background:rgba(255,255,255,.05)}
+.q-list .q-del{
+  display:grid;place-items:center;width:24px;height:24px;flex:0 0 auto;border-radius:7px;
+  border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:var(--muted-2);
+  font-size:10.5px;cursor:pointer;padding:0;
+}
+.q-list .q-del:hover{color:var(--text);background:rgba(255,255,255,.12)}
+.q-list .q-del:disabled{opacity:.3;cursor:not-allowed}
+.q-list li[data-state="run"]{border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.10)}
+.q-list li[data-state="run"] .q-state{color:#e6deff;background:rgba(167,139,250,.22)}
+.q-list li[data-state="done"] .q-state{color:#9be7c9;background:rgba(52,211,153,.14)}
+.q-list li[data-state="error"] .q-state{color:#ffb0b6;background:rgba(255,99,110,.14)}
+
+.q-results{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.q-result{padding:14px 15px;border-radius:18px}
+.q-result header{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+.q-result-title{min-width:0;display:flex;flex-direction:column;gap:2px}
+.q-result-title b{font-size:13px;font-weight:650;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-result-title span{font-size:10.5px;color:var(--muted-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q-result .mini-audio{margin-top:0}
+.q-src{display:inline-flex;width:auto;margin-top:9px}
+.q-src button{flex:0 0 auto;min-width:62px;height:30px;font-size:11.5px}
+.q-err{
+  display:flex;gap:8px;align-items:flex-start;margin:0;padding:10px 12px;border-radius:12px;
+  font-size:11.5px;line-height:1.5;color:#ffb0b6;background:rgba(255,99,110,.08);
+  border:1px solid rgba(255,99,110,.22);overflow-wrap:anywhere;
+}
+.q-err b{color:#ffd7da;font-weight:650}
+@media (max-width:520px){
+  .q-list .q-name{max-width:42vw}
+  .q-result{padding:12px 13px}
+  .q-result .stem-actions .btn,.q-result .stem-send .btn{flex:1}
+}

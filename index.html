@@ -18,7 +18,7 @@
 <meta property="og:description" content="보컬 분리 · RVC 모델 학습 · AI 커버 변환 · Waves 스타일 보컬 믹싱까지 한 화면에서.">
 <meta property="og:image" content="https://e0ruv.github.io/enp-rvc/icons/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/app.css?v=2">
+<link rel="stylesheet" href="css/app.css?v=3">
 </head>
 <body>
 <div class="bg-aura" aria-hidden="true"></div>
@@ -93,12 +93,12 @@
 
     <div class="card glass" id="sepDropCard">
       <label class="drop" id="sepDrop" for="sepFile">
-        <input type="file" id="sepFile" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" hidden>
+        <input type="file" id="sepFile" accept="audio/*,.wav,.mp3,.flac,.m4a,.ogg" multiple hidden>
         <span class="drop-icon" aria-hidden="true">
           <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4m0 0L8 8m4-4 4 4"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/></svg>
         </span>
         <span class="drop-title" id="sepDropTitle">음원을 여기에 끌어다 놓기</span>
-        <span class="drop-sub">WAV · MP3 · FLAC · M4A · 최대 20분</span>
+        <span class="drop-sub">여러 곡 한 번에 · WAV · MP3 · FLAC · M4A · 곡당 최대 20분</span>
       </label>
       <div class="track-bar" id="sepTrack" hidden>
         <div class="track-meta">
@@ -110,6 +110,11 @@
           <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
+      <div class="q-head" id="sepQueueHead" hidden>
+        <span class="chip" id="sepQueueCount">0곡</span>
+        <button class="link-btn" id="sepQueueClear" type="button">전체 지우기</button>
+      </div>
+      <ul class="file-list q-list" id="sepQueue" hidden></ul>
     </div>
 
     <div class="grid-2">
@@ -181,6 +186,7 @@
         </div>
       </article>
     </div>
+    <div class="q-results" id="sepQueueResults" hidden></div>
     <p class="hint" id="sepHint">백엔드가 연결되면 이 탭의 GPU 분리가 활성화됩니다. 상단의 <b>백엔드 미연결</b> 배지를 눌러 연결하세요.</p>
   </section>
 
@@ -277,15 +283,20 @@
       <div class="card glass">
         <div class="card-head"><h3>입력 보컬</h3><span class="chip" id="convSrcChip">—</span></div>
         <label class="drop drop-sm" id="convDrop" for="convFile">
-          <input type="file" id="convFile" accept="audio/*,.wav,.mp3,.flac,.m4a" hidden>
+          <input type="file" id="convFile" accept="audio/*,.wav,.mp3,.flac,.m4a" multiple hidden>
           <span class="drop-title">보컬 파일 선택</span>
-          <span class="drop-sub">분리 탭에서 보낸 보컬이 있으면 자동으로 채워집니다</span>
+          <span class="drop-sub">여러 곡 한 번에 · 분리 탭에서 보낸 보컬이 있으면 자동으로 채워집니다</span>
         </label>
         <div class="track-meta tight" id="convTrack" hidden>
           <strong id="convFileName">—</strong>
           <span id="convFileMeta">—</span>
         </div>
         <audio id="convAudio" controls preload="metadata" class="mini-audio" hidden></audio>
+        <div class="q-head" id="convQueueHead" hidden>
+          <span class="chip" id="convQueueCount">0곡</span>
+          <button class="link-btn" id="convQueueClear" type="button">전체 지우기</button>
+        </div>
+        <ul class="file-list q-list" id="convQueue" hidden></ul>
 
         <div class="card-head sub"><h3>목소리 모델</h3><span class="chip" id="convModelChip">선택 필요</span></div>
         <select id="convModel" class="mb8"><option value="">서버 모델 없음 (직접 업로드)</option></select>
@@ -363,6 +374,8 @@
         <button class="btn btn-small" data-send="conv:mix" type="button">믹싱으로 보내기</button>
       </div>
     </div>
+
+    <div class="q-results" id="convResults" hidden></div>
   </section>
 
   <!-- ============ 4. MIX ============ -->
@@ -638,6 +651,6 @@ python server.py --port 8000
 
 <script src="js/wave.js?v=2"></script>
 <script src="js/mix.js?v=2"></script>
-<script src="js/app.js?v=3"></script>
+<script src="js/app.js?v=4"></script>
 </body>
 </html>
