@@ -279,7 +279,7 @@ else
     fastapi "uvicorn[standard]" python-multipart soundfile scipy librosa noisereduce \
     || die "기본 API/DSP 패키지 설치에 실패했습니다. 위 pip 로그를 확인하세요."
 
-  if ! run_pip "audio-separator[gpu] (Mel-Band · BS-RoFormer · Demucs · UVR)" "audio-separator[gpu]"; then
+  if ! run_pip "audio-separator[gpu] (Mel-Band RoFormer FV4 · De-Reverb)" "audio-separator[gpu]"; then
     warn "GPU 빌드 실패 → CPU 빌드로 재시도합니다 (분리 속도만 느려집니다)"
     run_pip "audio-separator" "audio-separator" || die "audio-separator 설치에 실패했습니다."
   fi
