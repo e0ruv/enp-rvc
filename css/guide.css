@@ -150,6 +150,7 @@ img{display:block;max-width:100%}
 .prep{padding:14px 15px;border-radius:var(--r-md)}
 .prep span{font-size:19px;line-height:1}
 .prep b{display:block;font-size:13px;font-weight:700;margin:9px 0 3px}
+.prep p b,.prep p strong{display:inline;font-size:inherit;font-weight:650;color:#dfe2f1;margin:0}
 .prep p{font-size:11.8px;color:var(--muted-2);line-height:1.5}
 
 /* ---------- steps ---------- */
