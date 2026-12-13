@@ -32,10 +32,9 @@ enp-rvc/
 ## 탭별 기능
 
 ### 1. 분리 (Separate) — `audio-separator`
-- **Mel-Band RoFormer**(기본), FV4(RVC 최적), BS-RoFormer Revive V2(블리드 최소), Viperx 1297(SDR 12.9), Resurrection(빠름·205MB), Demucs v4 4스템
-- **에코·리버브 제거**: Mel-Band De-Reverb-Echo V2, anvuew De-Reverb, UVR5 De-Reverb
-- Demucs는 비보컬 스템(Drums/Bass/Other)을 자동 합쳐 MR 생성 · 44.1/48 kHz 선택
-- 결과 파형·미리듣기·WAV 저장, **변환으로 / 믹싱으로** 원탭 전달
+- **Mel-Band RoFormer · FV4 (RVC 최적 · 최고급)** 단일 모델 — RVC 변환에 가장 깔끔한 보컬을 뽑는 최상위 모델만 유지
+- **에코·리버브 제거**: **Mel-Band De-Reverb · anvuew (SDR 19.2 · 최고급)** 또는 사용 안 함
+- 44.1/48 kHz 선택 · 결과 파형·미리듣기·WAV 저장, **변환으로 / 믹싱으로** 원탭 전달
 
 ### 2. 학습 (Train) — `Applio` (RVC v2)
 - 데이터셋 WAV/MP3/ZIP 다중 업로드(자동 해제) · 40k/48k/32k · 에폭 50~1000
@@ -100,7 +99,7 @@ git push -u origin main
   - 자동 믹싱 → 파라미터·키 반영 → **WebAudio 오프라인 렌더 WAV(RIFF/WAVE, 3.4 MB)** 생성, 서버 마스터링(`GPU MASTER`) 흐름
   - 코랩 가이드 모달·`.ipynb` 다운로드, `manifest.webmanifest`, 서비스 워커 등록
   - 1440×900 · 390×844(iPhone) · 320×700 레이아웃, **가로 오버플로 0 px**, 콘솔 에러 0건
-- 백엔드 실엔진 검증(CPU, 4초 클립): `audio-separator` + **BS-RoFormer Resurrection**으로 보컬/MR 분리 성공(48 kHz 스테레오 WAV), `/master`에서 키 감지(A Major)·오토튠·리버브·리미터 거친 **24-bit WAV** 생성 확인
+- 백엔드 실엔진 검증(CPU, 4초 클립): `audio-separator`로 보컬/MR 분리 성공(48 kHz 스테레오 WAV), `/master`에서 키 감지(A Major)·오토튠·리버브·리미터 거친 **24-bit WAV** 생성 확인
 
 ## 참고
 

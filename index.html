@@ -123,21 +123,14 @@
         <label class="field">
           <span>보컬 추출</span>
           <select id="sepModel">
-            <option value="vocals_mel_band_roformer.ckpt" selected>Mel-Band RoFormer · Kim (기본)</option>
-            <option value="mel_band_roformer_vocals_fv4_gabox.ckpt">Mel-Band RoFormer · FV4 (RVC 최적)</option>
-            <option value="bs_roformer_vocals_revive_v2_unwa.ckpt">BS-RoFormer · Revive V2 (블리드 최소)</option>
-            <option value="model_bs_roformer_ep_317_sdr_12.9755.ckpt">BS-RoFormer · Viperx 1297 (SDR 12.9)</option>
-            <option value="bs_roformer_vocals_resurrection_unwa.ckpt">BS-RoFormer · Resurrection (빠름·205MB)</option>
-            <option value="htdemucs_ft.yaml">Demucs v4 · htdemucs_ft (4스템)</option>
+            <option value="mel_band_roformer_vocals_fv4_gabox.ckpt" selected>Mel-Band RoFormer · FV4 (RVC 최적 · 최고급)</option>
           </select>
         </label>
         <label class="field">
           <span>에코 · 리버브 제거 <em>선택</em></span>
           <select id="sepDereverb">
             <option value="" selected>사용 안 함</option>
-            <option value="dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt">Mel-Band De-Reverb-Echo V2 (SDR 13.5)</option>
-            <option value="dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt">Mel-Band De-Reverb · anvuew (SDR 19.2)</option>
-            <option value="UVR-De-Reverb-aufr33-jarredou.pth">UVR5 De-Reverb · aufr33/jarredou</option>
+            <option value="dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt">Mel-Band De-Reverb · anvuew (SDR 19.2 · 최고급)</option>
           </select>
         </label>
         <label class="field">
@@ -798,6 +791,6 @@ python server.py --port 8000
 
 <script src="js/wave.js?v=2"></script>
 <script src="js/mix.js?v=2"></script>
-<script src="js/app.js?v=5"></script>
+<script src="js/app.js?v=6"></script>
 </body>
 </html>

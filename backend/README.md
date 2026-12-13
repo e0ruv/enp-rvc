@@ -4,7 +4,7 @@
 
 | 엔드포인트 | 엔진 | 하는 일 |
 |---|---|---|
-| `POST /separate` | `audio-separator` | Mel-Band / BS RoFormer로 보컬·MR 분리, UVR/Mel-Band De-Reverb로 에코 제거, Demucs v4 4스템 |
+| `POST /separate` | `audio-separator` | Mel-Band RoFormer(FV4)로 보컬·MR 분리, 선택 시 Mel-Band De-Reverb(anvuew)로 에코 제거 |
 | `POST /train` | `Applio` (RVC v2) | `preprocess → extract(RMVPE/FCPE) → train(HiFi-GAN/RefineGAN) → index` 파이프라인 |
 | `POST /convert` | `Applio` | `.pth`(+`.index`) 추론, 키·Index Ratio·Protect·피치 알고리즘 |
 | `POST /master` (`/mix`) | `librosa` + `pyworld` + `noisereduce` + `scipy` | 자동 키 감지 → 오토튠 → 노이즈 제거 → EQ → 컴프 → 생성형 IR 리버브 → 리미터 → 24-bit WAV |
@@ -69,10 +69,8 @@ python server.py --port 8000
 ## 4. 실제 엔진 세부
 
 ### 분리 (audio-separator)
-- 기본 모델 `vocals_mel_band_roformer.ckpt` (Mel-Band RoFormer · Kim)
-- 품질 우선: `mel_band_roformer_vocals_fv4_gabox.ckpt`(RVC용 FV4), `bs_roformer_vocals_revive_v2_unwa.ckpt`(블리드 최소), `model_bs_roformer_ep_317_sdr_12.9755.ckpt`(SDR 12.9)
-- Demucs v4 `htdemucs_ft.yaml`은 4스템(Vocals/Drums/Bass/Other)을 뽑고, 비보컬 스템을 `ffmpeg amix`로 합쳐 MR을 만듭니다.
-- 디리버브: `dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt`(에코+리버브), `dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt`, UVR5 `UVR-De-Reverb-aufr33-jarredou.pth`
+- 기본 모델 `mel_band_roformer_vocals_fv4_gabox.ckpt` — Mel-Band RoFormer · FV4 (RVC 최적 · 최고급). 보컬분리 모델은 이 하나만 남겼습니다(`VOCAL_MODELS`).
+- 디리버브: `dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt` (Mel-Band De-Reverb · anvuew, SDR 19.2 · 최고급) 하나만 유지(`DEREVERB_MODELS`), 선택 입력입니다.
 - 모델은 첫 사용 시 `work/models/separator`로 자동 다운로드되고 SHA-256 검증을 거칩니다.
 
 ### 학습 · 변환 (Applio RVC v2)

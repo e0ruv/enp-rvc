@@ -7,6 +7,9 @@
   const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
 
   const LS_KEY = 'enp-rvc.v1';
+  /* 보컬분리 탭은 최고급 모델 하나만 남겼다 — 저장값이 사라져도 이 기본값으로 돌아간다 */
+  const DEFAULT_SEP_MODEL = 'mel_band_roformer_vocals_fv4_gabox.ckpt';
+  const DEFAULT_SEP_DEREVERB = '';
 
   const DEFAULT_PARAMS = {
     clarity: { on: true, lowcut: 80, gate: -55, precise: false },
@@ -54,12 +57,24 @@
       if (!raw) return;
       const d = JSON.parse(raw);
       if (d.base) S.base = d.base;
-      if (d.sepModel) $('sepModel').value = d.sepModel;
-      if (d.sepDereverb !== undefined) $('sepDereverb').value = d.sepDereverb;
+      // 예전에 저장된 모델이 드롭다운에서 빠졌을 수 있으니, 실제 <option>이 있을 때만 복원
+      setSelectIfExists('sepModel', d.sepModel, DEFAULT_SEP_MODEL);
+      setSelectIfExists('sepDereverb', d.sepDereverb, DEFAULT_SEP_DEREVERB);
       if (d.sepSampleRate) $('sepSampleRate').value = d.sepSampleRate;
       if (d.trainName) $('trainName').value = d.trainName;
       if (d.params) mergeParams(d.params);
     } catch (e) {}
+  }
+  function hasOption(sel, val) {
+    for (const o of sel.options) if (o.value === val) return true;
+    return false;
+  }
+  // 저장값이 현재 목록에 없으면 조용히 기본값으로 되돌린다 (빈 드롭다운 방지)
+  function setSelectIfExists(id, val, fallback) {
+    const sel = $(id);
+    if (!sel) return;
+    if (val !== undefined && val !== null && hasOption(sel, val)) sel.value = val;
+    else if (hasOption(sel, fallback)) sel.value = fallback;
   }
   function mergeParams(p) {
     const d = JSON.parse(JSON.stringify(DEFAULT_PARAMS));

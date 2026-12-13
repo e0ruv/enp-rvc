@@ -3,7 +3,7 @@
 ENP RVC backend — real open-source engines for the ENP RVC web studio.
 
 Engines
-  separation : audio-separator  (Mel-Band / BS RoFormer, Demucs v4, UVR de-reverb)
+  separation : audio-separator  (Mel-Band RoFormer FV4 + Mel-Band De-Reverb)
   RVC        : Applio (RVC v2)  — preprocess / extract / train / index / infer CLI
   mastering  : librosa (key detection) + pyworld (autotune) + noisereduce + scipy DSP
                (EQ, compressor, generated-IR reverb, lookahead limiter)
@@ -57,20 +57,13 @@ for d in (WORK_DIR, JOBS_DIR, UPLOADS_DIR, MODEL_CACHE, MODELS_DIR):
 AUDIO_EXT = {".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aac", ".aiff", ".opus", ".wma"}
 
 VOCAL_MODELS = {
-    "vocals_mel_band_roformer.ckpt",
     "mel_band_roformer_vocals_fv4_gabox.ckpt",
-    "bs_roformer_vocals_revive_v2_unwa.ckpt",
-    "model_bs_roformer_ep_317_sdr_12.9755.ckpt",
-    "bs_roformer_vocals_resurrection_unwa.ckpt",
-    "htdemucs_ft.yaml",
 }
 DEREVERB_MODELS = {
-    "dereverb-echo_mel_band_roformer_sdr_13.4843_v2.ckpt",
     "dereverb_mel_band_roformer_anvuew_sdr_19.1729.ckpt",
-    "UVR-De-Reverb-aufr33-jarredou.pth",
 }
 
-FLAT_MODEL = "vocals_mel_band_roformer.ckpt"
+FLAT_MODEL = "mel_band_roformer_vocals_fv4_gabox.ckpt"
 
 # ----------------------------------------------------------------------------
 # jobs
