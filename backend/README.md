@@ -42,7 +42,25 @@ curl -sSL https://raw.githubusercontent.com/e0ruv/enp-rvc/main/backend/runpod_st
 - `USE_DRIVE = True`면 학습 모델이 `MyDrive/enp-rvc-work`에 남아 다음 세션에서도 보입니다.
 - 무료 T4는 약 12시간/세션, 90분 미사용 시 종료됩니다.
 
-## 2. 로컬 PC (NVIDIA GPU)
+## 2. 로컬 PC (Windows + NVIDIA GPU) — 0원 · 무제한 · 끊김 없음
+
+**윈도우 원클릭:** 저장소를 받고 `backend\pc_start.bat` 을 더블클릭합니다.
+PyTorch CUDA · audio-separator · Applio · 사전학습 모델 설치 → `http://localhost:8000` 기동 →
+원탭 링크(`https://e0ruv.github.io/enp-rvc/?backend=http://localhost:8000`) 까지 자동입니다.
+첫 실행 6~12분(약 5GB), 두 번째부터 20~40초.
+
+```
+git clone https://github.com/e0ruv/enp-rvc.git
+cd enp-rvc\backend
+pc_start.bat
+```
+
+- 준비물: Windows 10/11 · NVIDIA GPU(RTX 20/30/40/50, VRAM 6GB+ 권장) · Python 3.10~3.12 · Git
+- 옵션: `--port 8001` · `--no-browser` · `--force`(PyTorch CUDA 재설치) · `--cpu` · `--help`
+- 학습 모델·분리 결과는 `backend/work`, Applio 체크아웃은 `backend/Applio` 에 남습니다.
+- `pyworld` 는 윈도우용 휠이 없어 설치에 실패할 수 있습니다(오토튠만 피치시프트로 대체, 나머지 정상).
+
+**수동 설치(Linux/macOS 포함):**
 
 ```bash
 cd backend
@@ -54,9 +72,8 @@ pip install -r /tmp/applio-req.txt
 python server.py --port 8000
 ```
 
-웹 스튜디오에서 `http://127.0.0.1:8000` 입력. 같은 Wi-Fi의 아이폰에서는 `http://<PC-IP>:8000`
-(HTTPS가 아니면 브라우저가 마이크/오디오 처리를 막지는 않지만, 사이트가 HTTPS면 혼합 콘텐츠가 차단될 수 있어
-아이폰에서는 코랩 터널 주소를 쓰는 편이 안전합니다).
+웹 스튜디오에서 `http://localhost:8000` 입력. 같은 Wi-Fi의 아이폰에서는 `http://<PC-IP>:8000`
+(사이트가 HTTPS면 혼합 콘텐츠가 차단될 수 있어, 폰에서는 코랩 터널 주소를 쓰는 편이 안전합니다).
 
 ## 3. 환경변수
 

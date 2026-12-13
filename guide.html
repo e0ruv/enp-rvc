@@ -4,16 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ENP RVC 사용 설명서 · 3단계로 AI 커버 만들기</title>
-<meta name="description" content="ENP RVC 사용 설명서 — 코랩 노트북 열기 → 런타임 모두 실행 → ⚡ 원탭 버튼. 보컬 분리 · 목소리 학습 · AI 커버 변환 · 자동 믹싱까지 아이폰·안드로이드·PC에서 쓰는 법.">
+<meta name="description" content="ENP RVC 사용 설명서 — 아이폰·안드로이드는 무료 코랩 T4 GPU(노트북 열기 → 모두 실행 → ⚡ 원탭), 윈도우 PC는 NVIDIA GPU로 로컬 실행(pc_start.bat). 보컬 분리 · 목소리 학습 · AI 커버 변환 · 자동 믹싱까지 쓰는 법.">
 <meta name="theme-color" content="#07070c">
 <meta property="og:title" content="ENP RVC 사용 설명서 · 3단계로 AI 커버 만들기">
-<meta property="og:description" content="코랩 열기 → 모두 실행 → ⚡ 원탭. 모바일·PC에서 바로 시작하는 AI 커버 스튜디오 사용법.">
+<meta property="og:description" content="폰은 무료 코랩 GPU, PC는 내 NVIDIA GPU로. 0원에 끊김 없이 돌리는 AI 커버 스튜디오 사용법.">
 <meta property="og:type" content="website">
 <meta property="og:image" content="https://e0ruv.github.io/enp-rvc/icons/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/guide.css?v=1">
+<link rel="stylesheet" href="css/guide.css?v=2">
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -37,15 +37,15 @@
       <div class="hero-copy">
         <span class="badge">📖 사용 설명서 · 최초 10분</span>
         <h1>링크 하나로,<br>AI 커버 스튜디오 열기</h1>
-        <p>곡에서 보컬을 뽑고, 내 목소리 모델을 학습해 다른 곡에 입히고, 반주(MR)까지 자동으로 믹싱합니다. 무거운 엔진은 무료 Google Colab GPU가 돌리니까, 이 링크만 있으면 됩니다.</p>
+        <p>곡에서 보컬을 뽑고, 내 목소리 모델을 학습해 다른 곡에 입히고, 반주(MR)까지 자동으로 믹싱합니다. 무거운 엔진은 <b>폰에서는 무료 코랩 GPU</b>가, <b>PC에서는 내 NVIDIA GPU</b>가 돌립니다. 폰은 이 링크만 있으면 되고, PC는 <code>pc_start.bat</code> 한 번 설치하면 요금·시간 제한 없이 씁니다.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="index.html">🎙️ ENP RVC 바로 열기</a>
           <button class="btn btn-ghost btn-lg js-copy" type="button">🔗 이 설명서 링크 복사</button>
         </div>
         <ul class="hero-facts">
-          <li><b>무료</b> · 구글 계정만 있으면</li>
+          <li><b>0원</b> · 무료 코랩 GPU 또는 내 GPU</li>
           <li><b>3단계</b> · 최초 준비 10분</li>
-          <li>📱 아이폰 · 안드로이드 · 💻 PC</li>
+          <li>📱 폰은 코랩 · 💻 PC는 로컬 GPU</li>
         </ul>
       </div>
       <div class="hero-visual" aria-hidden="true">
@@ -67,13 +67,13 @@
     <div class="grid3">
       <div class="prep glass">
         <span aria-hidden="true">🔑</span>
-        <b>구글 계정 1개</b>
-        <p>코랩 로그인용. 무료 GPU 할당은 계정 단위라, 계정을 바꾸면 한도가 새로 생깁니다.</p>
+        <b>폰 — 구글 계정 1개</b>
+        <p>코랩 GPU를 쓸 때만 필요합니다. 무료 GPU 할당은 계정 단위라, 계정을 바꾸면 한도가 새로 생깁니다. PC 로컬 실행에는 필요 없습니다.</p>
       </div>
       <div class="prep glass">
-        <span aria-hidden="true">🌐</span>
-        <b>브라우저</b>
-        <p>아이폰은 사파리·크롬, PC는 <b>크롬</b>을 권장합니다. 설치할 앱은 없습니다.</p>
+        <span aria-hidden="true">💻</span>
+        <b>PC — NVIDIA GPU</b>
+        <p>윈도우 PC + NVIDIA GPU(RTX 20·30·40·50, <b>VRAM 6GB+</b> 권장) + <b>Python 3.10~3.12</b> + <b>Git</b>. 설치·실행은 <code>backend\pc_start.bat</code> 하나로 끝납니다.</p>
       </div>
       <div class="prep glass">
         <span aria-hidden="true">🎧</span>
@@ -86,6 +86,7 @@
   <!-- ================= 3 STEPS ================= -->
   <section class="block" id="steps">
     <h2>3단계면 준비 끝 <em>Quick start</em></h2>
+    <p class="step-note sect-lead">아이폰·안드로이드는 아래 <b>3단계</b>(무료 코랩 GPU)를 따라 하세요. <b>윈도우 PC + NVIDIA GPU</b>라면 <a href="#device">기기별 사용법 → PC</a>에서 <code>pc_start.bat</code> 한 번으로 로컬 실행 — 설치 후엔 요금·시간 제한·끊김이 없습니다.</p>
     <div class="steps">
 
       <article class="step glass">
@@ -165,21 +166,25 @@
       </article>
 
       <article class="pane glass" data-device-pane="pc" hidden>
-        <h3>💻 PC <span style="font-size:11px;font-weight:600;color:var(--muted-2)">크롬 권장</span></h3>
-        <p>PC에서는 코랩 창을 켜 둔 채 다른 작업을 해도 서버가 유지됩니다. 긴 학습은 PC가 편합니다.</p>
-        <ul class="blist">
-          <li><b>크롬 코랩 창은 최소화만</b> 하고 닫지 마세요. 다른 탭에서 작업해도 서버는 살아 있습니다.</li>
-          <li>PC가 <b>절전 모드</b>에 들어가면 연결이 끊깁니다. 학습·변환 중에는 <b>절전 해제</b>를 권장합니다.</li>
-          <li>끊겼다면 7번 셀만 다시 실행 → 새 <b>⚡ 원탭 버튼</b> 클릭. 주소는 세션마다 새로 발급됩니다.</li>
-          <li>NVIDIA GPU가 있는 PC라면 코랩 없이 <code>python server.py --port 8000</code>로 직접 돌릴 수 있습니다. 같은 Wi-Fi의 폰에서는 HTTPS 혼합 콘텐츠 문제로 코랩 터널 주소가 더 안전합니다.</li>
-        </ul>
+        <h3>💻 PC <span style="font-size:11px;font-weight:600;color:var(--muted-2)">윈도우 · NVIDIA GPU</span></h3>
+        <p>PC에서는 엔진을 <b>내 컴퓨터에서 직접</b> 돌립니다. <b>0원 · 시간 제한 없음 · 세션 끊김 없음</b> — 한 번 설치하면 <code>http://localhost:8000</code>으로 계속 씁니다. 긴 학습도 PC가 가장 편합니다.</p>
         <div class="mock">
-          <div class="mock-bar"><span class="mock-dot"></span><span class="mock-url">chrome — 코랩(최소화) · 스튜디오 탭 · 다른 작업 탭</span></div>
+          <div class="mock-bar"><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-dot"></span><span class="mock-url">cmd — enp-rvc\backend</span></div>
           <div class="mock-body">
-            <div class="mock-line">코랩 창: 켜 둠 → <span class="g">서버 유지</span></div>
-            <div class="mock-line">스튜디오: 분리 · 학습 · 변환 · 합치기</div>
+            <div class="mock-line">git clone https://github.com/e0ruv/enp-rvc.git</div>
+            <div class="mock-line">cd enp-rvc\backend  &middot;  pc_start.bat</div>
+            <div class="mock-code">[6/7] Applio (RVC v2 engine) ... done</div>
+            <div class="mock-line"><span class="g">Uvicorn running on</span> http://localhost:8000</div>
           </div>
         </div>
+        <ul class="blist">
+          <li><b>준비물</b> — 윈도우 10/11 · NVIDIA GPU(RTX 20·30·40·50, <b>VRAM 6GB+</b> 권장) · <b>Python 3.10~3.12</b> · <b>Git</b>. 없으면 <code>winget install -e --id Python.Python.3.12</code>, <code>winget install -e --id Git.Git</code>.</li>
+          <li><b>설치는 자동</b> — <code>pc_start.bat</code>이 PyTorch CUDA · 분리 엔진 · RVC 엔진 · 사전학습 모델까지 준비하고 서버를 켭니다. 첫 실행 <b>6~12분</b>, 다음부터 <b>20~40초</b>.</li>
+          <li><b>연결은 한 번</b> — <code>https://e0ruv.github.io/enp-rvc/?backend=http://localhost:8000</code>를 열면 주소가 저장됩니다. 상단 <b>백엔드 URL</b>에 <code>http://localhost:8000</code>을 직접 넣어도 됩니다.</li>
+          <li><b>서버 창은 켜 두기</b> — 검은 콘솔을 닫으면 엔진이 꺼집니다. 최소화는 괜찮습니다.</li>
+          <li><b>PC를 껐다면</b> — <code>pc_start.bat</code>만 다시 실행하면 20~40초에 뜹니다. 모델·결과는 <code>backend\work</code>에 남습니다.</li>
+          <li><b>합치기·믹싱</b> 탭은 서버 없이 브라우저에서 바로 됩니다. 포트가 겹치면 <code>pc_start.bat --port 8001</code>.</li>
+        </ul>
       </article>
 
     </div>
@@ -248,7 +253,7 @@
 
       <details>
         <summary>PC에서도 똑같이 되나요?</summary>
-        <p>됩니다. PC에서는 <b>크롬</b>을 권장하고, 코랩 창을 <b>최소화만</b> 해 두면 다른 작업을 해도 서버가 유지됩니다. <b>절전 모드</b>만 꺼 두세요. NVIDIA GPU가 있는 PC라면 코랩 없이 <code>python server.py --port 8000</code>로 직접 돌릴 수도 있습니다.</p>
+        <p>됩니다. 오히려 PC가 낫습니다 — <b>NVIDIA GPU</b>가 있는 윈도우 PC라면 저장소를 받고 <code>backend\pc_start.bat</code>을 한 번 실행하면 끝입니다. PyTorch CUDA·분리 엔진·RVC 엔진·사전학습 모델을 자동 설치하고 <code>http://localhost:8000</code>에서 서버가 뜹니다. <b>0원 · 시간 제한 없음 · 세션 끊김 없음</b>이고, 설치 후에는 <code>https://e0ruv.github.io/enp-rvc/?backend=http://localhost:8000</code>만 열면 됩니다. 준비물은 <b>Python 3.10~3.12</b>, <b>Git</b>, <b>VRAM 6GB+</b> 권장입니다.</p>
       </details>
 
       <details>
@@ -262,11 +267,11 @@
   <!-- ================= RULES ================= -->
   <section class="block">
     <div class="rules glass">
-      <h3>🔁 세션 유지 규칙 (이 3개만 기억하면 됩니다)</h3>
+      <h3>🔁 연결 유지 규칙 (이 3개만 기억하면 됩니다)</h3>
       <ul class="blist">
-        <li><b>코랩 창·탭은 닫지 않기</b> — 닫으면 엔진이 꺼지고 주소도 사라집니다.</li>
-        <li><b>주소는 세션마다 새로</b> — 끊기면 7번 셀 재실행 → ⚡ 원탭 버튼 다시 누르기.</li>
-        <li><b>모델은 드라이브에</b> — 2번 셀의 드라이브 연결을 허용해 두면 학습 결과가 남습니다.</li>
+        <li><b>폰(코랩)</b> — 코랩 창·탭은 닫지 않기. 닫으면 엔진이 꺼지고 주소도 사라집니다. 끊기면 7번 셀 재실행 → ⚡ 원탭 버튼 다시 누르기.</li>
+        <li><b>PC(로컬 GPU)</b> — 서버 콘솔 창은 닫지 않기. PC를 껐다 켰다면 <code>pc_start.bat</code> 다시 실행(20~40초).</li>
+        <li><b>모델 보관</b> — 폰은 드라이브 연결을 허용해 <code>MyDrive/enp-rvc-work</code>에, PC는 <code>backend\work</code>에 학습 결과가 남습니다.</li>
       </ul>
     </div>
   </section>

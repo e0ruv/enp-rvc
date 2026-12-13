@@ -42,7 +42,7 @@
 
   function makeIR(ctx, space) {
     const mode = REVERB_MODES[space.mode] || REVERB_MODES.hall;
-    const decay = util.clamp(+space.decay || 2.4, 0.3, 10);
+    const decay = util.clamp(+space.decay || 1.4, 0.3, 10);
     const preMs = util.clamp(+space.predelay || 0, 0, 200) * mode.predelayBias;
     const sr = ctx.sampleRate;
     const pre = Math.round((preMs / 1000) * sr);

@@ -9,3 +9,6 @@ Thumbs.db
 # Python (코랩 백엔드 보조)
 __pycache__/
 *.pyc
+
+# Python venv (backend/pc_start.bat)
+.venv/

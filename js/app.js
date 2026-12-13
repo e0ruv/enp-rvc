@@ -16,7 +16,7 @@
     tune: { on: true, key: 'auto', scale: 'major', speed: 45, amount: 100 },
     eq: { on: true, low: 0, mud: 0, presence: 0, air: 0 },
     comp: { on: true, amount: 45, makeup: 2, limiter: true },
-    space: { on: true, mode: 'hall', mix: 18, decay: 2.4, predelay: 24 },
+    space: { on: true, mode: 'hall', mix: 26, decay: 1.4, predelay: 13 },
     vocalGain: 0, instGain: 0, offset: 0, targetPeak: -1, format: 'wav24'
   };
 
@@ -1822,7 +1822,7 @@
 
   /* ======================= modal / guide ======================= */
   function openModal(html, title) {
-    $('modalTitle').textContent = title || '코랩 GPU 연결';
+    $('modalTitle').textContent = title || '사용법';
     $('modalBody').innerHTML = html;
     $('modalBody').scrollTop = 0;
     $('modal').hidden = false;
@@ -1837,7 +1837,8 @@
   on($('modal'), 'click', e => { if (e.target === $('modal')) closeModal(); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('modal').hidden) closeModal(); });
 
-  /* 사용법 ↔ 코랩 세부 설정: 모달 안에서 내용을 바꿔 끼웁니다(중첩 모달 없이). */
+  /* 사용법 ↔ 백엔드 세부 설정: 모달 안에서 내용을 바꿔 끼웁니다(중첩 모달 없이). */
+  let helpDevice = 'mobile';
   function preferredDevice() {
     let saved = '';
     try { saved = localStorage.getItem('enp-rvc.device') || ''; } catch (e) {}
@@ -1853,6 +1854,7 @@
   function setHelpDevice(dev) {
     const seg = $('helpDevSeg');
     if (!seg) return;
+    helpDevice = dev === 'pc' ? 'pc' : 'mobile';
     seg.querySelectorAll('button').forEach(b => {
       const active = b.dataset.device === dev;
       b.classList.toggle('on', active);
@@ -1861,17 +1863,21 @@
     document.querySelectorAll('#modalBody [data-device-pane]').forEach(p => {
       p.hidden = p.dataset.devicePane !== dev;
     });
+    const tech = $('helpTech');
+    if (tech) tech.textContent = helpDevice === 'pc' ? '로컬 GPU 설치·문제 해결 보기 →' : '코랩 세부 설정 보기 →';
   }
   function openHelp() {
     openModal($('tplHelp').innerHTML, '사용법');
     setHelpDevice(preferredDevice());
   }
   function openGuide() {
-    openModal($('tplGuide').innerHTML, '코랩 GPU 연결 상세');
+    if (helpDevice === 'pc') openModal($('tplGuidePc').innerHTML, '로컬 GPU로 실행');
+    else openModal($('tplGuide').innerHTML, '코랩 GPU 연결 상세');
   }
   function wireModalLinks() {
     on($('helpTech'), 'click', openGuide);
     on($('guideBack'), 'click', openHelp);
+    on($('guideBack2'), 'click', openHelp);
     on($('helpMixOnly'), 'click', () => {
       closeModal();
       setTab('mix');

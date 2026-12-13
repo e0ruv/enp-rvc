@@ -4,6 +4,11 @@
 #   pip install -r requirements.txt
 #   python server.py --port 8000
 #
+#
+# Windows + NVIDIA GPU 라면 backend\pc_start.bat 을 쓰세요. 그 스크립트가
+#  - PyTorch CUDA 를 먼저 깔고 (audio-separator 가 torch 를 덮어쓰지 않도록)
+#  - 아래 목록에서 pyworld 줄을 빼고 설치한 뒤 pyworld 는 따로 시도합니다.
+#    (윈도우에는 pyworld 휠이 없어 빌드 실패가 잦습니다 → 오토튠만 피치시프트로 대체)
 # CPU만 있는 PC라면 audio-separator[cpu] 로 바꿔 설치하세요.
 
 # --- API ---
