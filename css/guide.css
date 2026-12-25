@@ -405,3 +405,5 @@ p,h1,h2,h3,li,summary{word-break:keep-all;overflow-wrap:anywhere}
 }
 .price-partner{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.45;text-align:center}
 .price-partner::before{content:"✦ ";color:var(--violet);font-size:9px}
+.price-license-note{margin-top:8px;font-size:10.8px;color:var(--muted-2);line-height:1.5;text-align:center;word-break:keep-all}
+.price-license-note b{color:#cfc3ff;font-weight:650}

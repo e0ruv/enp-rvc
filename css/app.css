@@ -943,3 +943,75 @@ body.is-free .lock-field{cursor:pointer}
   .pro-modal-title{font-size:17px}
   .pro-modal-perks{padding:11px 12px}
 }
+
+/* ============================================================
+   Polar 라이선스 키 — 요금제 카드 입력 링크 · 모달 키 인증 · Pro 관리
+   ============================================================ */
+.license-cta-link{
+  display:flex;align-items:center;justify-content:center;gap:4px;width:100%;margin-top:10px;padding:6px 8px;
+  border:0;background:none;color:#c4b5fd;font-family:inherit;font-size:12px;font-weight:600;line-height:1.4;
+  cursor:pointer;text-align:center;word-break:keep-all;
+}
+.license-cta-link b{font-weight:750}
+.license-cta-link:hover{color:#e9e1ff;text-decoration:underline}
+.license-verified{
+  display:block;margin-top:10px;padding:8px 10px;border-radius:11px;text-align:center;
+  font-size:11.5px;font-weight:600;line-height:1.45;word-break:keep-all;
+  color:#d7f7ea;background:rgba(52,211,153,.09);border:1px solid rgba(52,211,153,.28);
+}
+.license-verified b{font-weight:750;color:#eafff6}
+body.is-pro .license-cta-link{display:none}
+body.is-free .license-verified{display:none}
+
+.license-details{
+  margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08);text-align:left;
+}
+.license-summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:4px 0;font-size:12px;font-weight:650;color:#cfc3ff;user-select:none;-webkit-user-select:none;
+  text-align:center;line-height:1.45;word-break:keep-all;
+}
+.license-summary::-webkit-details-marker{display:none}
+.license-summary::after{content:"▾";font-size:10px;color:var(--muted);transition:transform .18s;flex:none}
+.license-details[open] .license-summary::after{transform:rotate(180deg)}
+.license-summary:hover{color:#e9e1ff}
+.license-body{margin-top:10px}
+.license-row{display:flex;gap:8px;align-items:stretch}
+.license-input{
+  flex:1 1 auto;min-width:0;height:42px;padding:0 12px;border-radius:12px;
+  border:1px solid var(--stroke);background:rgba(0,0,0,.28);color:var(--text);
+  font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:12.5px;font-weight:600;letter-spacing:.02em;
+  text-transform:uppercase;transition:.18s;
+}
+.license-input::placeholder{color:var(--muted-2);font-weight:500;letter-spacing:.01em}
+.license-input:focus{outline:none;border-color:rgba(167,139,250,.62);box-shadow:0 0 0 3px rgba(124,92,246,.18);background:rgba(0,0,0,.38)}
+.license-input:disabled{opacity:.6}
+.license-btn{
+  flex:none;min-width:66px;height:42px;padding:0 14px;border-radius:12px;
+  font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;
+}
+.license-btn:disabled{opacity:.6;cursor:default}
+.license-status{min-height:16px;margin:8px 2px 0;font-size:11.5px;line-height:1.45;text-align:left;color:var(--muted-2);word-break:keep-all}
+.license-status[data-state="error"]{color:#fca5a5}
+.license-status[data-state="ok"]{color:#8ef0c4}
+.license-status[data-state="pending"]{color:#c4b5fd}
+.license-hint{margin-top:6px;font-size:10.8px;color:var(--muted-2);line-height:1.5;text-align:left;word-break:keep-all}
+
+.pro-manage .pro-modal-kicker{justify-content:center}
+.pro-manage .plan-dot{width:7px;height:7px;border-radius:50%;background:var(--violet);box-shadow:0 0 8px rgba(167,139,250,.85)}
+.license-manage{
+  display:flex;flex-direction:column;align-items:center;gap:5px;margin:4px 0 10px;padding:11px 12px;
+  border-radius:13px;background:rgba(255,255,255,.04);border:1px solid var(--stroke);
+}
+.license-manage-label{font-size:10.5px;color:var(--muted-2);letter-spacing:.02em}
+.license-masked{font-family:"SF Mono",ui-monospace,Menlo,monospace;font-size:14px;font-weight:700;letter-spacing:.05em;color:#e9e1ff}
+.pro-manage .license-hint{text-align:center}
+.license-revoke{
+  margin-top:12px;min-height:42px;border-radius:12px;font-size:13px;font-weight:650;
+  color:#fca5a5;border-color:rgba(248,113,113,.32);background:rgba(248,113,113,.07);
+}
+.license-revoke:hover{background:rgba(248,113,113,.14);border-color:rgba(248,113,113,.5);color:#fecaca}
+@media (max-width:400px){
+  .license-input{font-size:12px;padding:0 10px}
+  .license-btn{min-width:58px;padding:0 11px}
+}
