@@ -13,7 +13,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png?v=2">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png?v=2">
-<link rel="stylesheet" href="css/guide.css?v=3">
+<link rel="stylesheet" href="css/guide.css?v=4">
 </head>
 <body>
 <div class="aura" aria-hidden="true"></div>
@@ -40,6 +40,7 @@
         <p>곡에서 보컬을 뽑고, 내 목소리 모델을 학습해 다른 곡에 입히고, 반주(MR)까지 자동으로 믹싱합니다. 무거운 엔진은 <b>폰에서는 무료 코랩 GPU</b>가, <b>PC에서는 내 NVIDIA GPU</b>가 돌립니다. 폰은 이 링크만 있으면 되고, PC는 <code>pc_start.bat</code> 한 번 설치하면 요금·시간 제한 없이 씁니다.</p>
         <div class="hero-cta">
           <a class="btn btn-primary btn-lg" href="index.html">🎙️ ENP RVC 바로 열기</a>
+          <a class="btn btn-ghost btn-lg" href="#pricing">💳 요금제 보기</a>
           <button class="btn btn-ghost btn-lg js-copy" type="button">🔗 이 설명서 링크 복사</button>
         </div>
         <ul class="hero-facts">
@@ -223,6 +224,46 @@
         <span class="feat-tip">이 탭은 <b>코랩 없이도</b> 브라우저에서 바로 렌더·저장됩니다. 먼저 여기서 감을 잡아 보세요.</span>
       </article>
 
+    </div>
+  </section>
+
+  <!-- ================= PRICING ================= -->
+  <section class="block" id="pricing" aria-labelledby="pricingTitle">
+    <h2 id="pricingTitle">요금제 <em>Free · Pro</em></h2>
+    <p class="step-note sect-lead">기본 AI 커버 · 보컬 분리 워크플로우는 <b>Free</b>로 그대로 씁니다. <b>ENP RVC Pro</b>는 선별 믹싱 프리셋과 확장 가이드·스크립트, 우선 업데이트를 더합니다.</p>
+    <div class="price-grid">
+      <article class="price-card glass">
+        <div class="price-top">
+          <span class="price-name">Free</span>
+          <span class="price-tag">무료</span>
+        </div>
+        <div class="price-amount"><b>₩0</b><span>영구 무료</span></div>
+        <p class="price-desc">현재 제공 중인 기본 AI 커버 · 보컬 분리 워크플로우와 기본 가이드를 그대로 씁니다.</p>
+        <ul class="price-list">
+          <li><b>보컬 · MR 분리</b> — Mel-Band RoFormer (FV4) · 에코·리버브 제거</li>
+          <li><b>RVC v2 모델 학습 · AI 커버 변환</b> — Applio · RMVPE / HiFi-GAN</li>
+          <li><b>Waves 스타일 5단 믹싱</b> — MR 자동 매칭 · 브라우저 WAV 렌더</li>
+          <li><b>기본 가이드</b> — 모바일 코랩 · PC 로컬 GPU 3단계 안내</li>
+        </ul>
+        <a class="btn btn-ghost btn-block price-cta" href="index.html">무료로 시작하기</a>
+      </article>
+
+      <article class="price-card price-pro glass">
+        <div class="price-top">
+          <span class="price-name">ENP RVC Pro</span>
+          <span class="price-tag pro">PRO</span>
+        </div>
+        <div class="price-amount"><b>₩11,900</b><span>/ 월 · VAT 포함</span></div>
+        <p class="price-desc">월 11,900원 정기 구독 · VAT 포함. <b>언제든 해지</b>할 수 있습니다.</p>
+        <ul class="price-list">
+          <li><b>선별 믹싱 프리셋</b> — 곡에 맞는 보컬 체인을 고른 프리셋으로 바로 적용</li>
+          <li><b>확장 가이드 · 스크립트</b> — 코랩 · PC 로컬 GPU 운영을 더 깊게 다룬 문서와 스크립트</li>
+          <li><b>우선 워크플로우 업데이트</b> — 새 분리 모델 · 믹싱 체인 · 스크립트 개선을 먼저 받기</li>
+        </ul>
+        <a class="btn btn-primary btn-block price-cta" href="https://buy.polar.sh/polar_cl_bvwEWr48znpkVRxnUSXq53okSCjd1yzLQEPXC1UBX4M" target="_blank" rel="noopener noreferrer">Pro 구독 시작하기</a>
+        <p class="price-note">월 11,900원 정기 결제 (VAT 포함) · 언제든 해지 가능 · Polar 결제 (카카오페이·네이버페이·국내카드 지원)</p>
+        <p class="price-partner">제휴 전용 링크 이용 시 14일 무료 체험 혜택 적용</p>
+      </article>
     </div>
   </section>
 

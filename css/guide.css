@@ -353,3 +353,52 @@ p,h1,h2,h3,li,summary{word-break:keep-all;overflow-wrap:anywhere}
   *,*::before,*::after{animation-duration:.001ms !important;transition-duration:.001ms !important}
   html{scroll-behavior:auto}
 }
+
+/* ============================================================
+   요금제 (Free · Pro) — Polar Checkout Link
+   ============================================================ */
+.price-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:stretch}
+.price-card{
+  display:flex;flex-direction:column;padding:20px;border-radius:var(--r-lg);
+  backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);
+}
+.price-card.price-pro{
+  border-color:rgba(167,139,250,.42);
+  background:
+    radial-gradient(120% 90% at 100% 0%, rgba(34,211,238,.15), transparent 55%),
+    radial-gradient(110% 80% at 0% 100%, rgba(124,92,246,.22), transparent 60%),
+    rgba(255,255,255,.055);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.14), 0 20px 56px rgba(0,0,0,.42), 0 0 0 1px rgba(167,139,250,.10);
+}
+.price-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.price-name{font-size:15px;font-weight:750;letter-spacing:-.02em}
+.price-tag{
+  display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:999px;
+  font-size:10.5px;font-weight:650;letter-spacing:.02em;white-space:nowrap;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);color:var(--muted);
+}
+.price-tag.pro{color:#e9e1ff;background:rgba(167,139,250,.18);border-color:rgba(167,139,250,.42)}
+.price-amount{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:2px 0 8px}
+.price-amount b{font-size:32px;font-weight:800;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.price-amount span{font-size:12px;color:var(--muted-2);font-weight:600}
+.price-desc{font-size:12.8px;color:var(--muted);line-height:1.58;margin-bottom:14px}
+.price-desc b{color:#dfe2f1;font-weight:650}
+.price-list{list-style:none;margin:0 0 18px;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
+.price-list li{position:relative;padding-left:24px;font-size:12.5px;color:var(--muted);line-height:1.55}
+.price-list li::before{
+  content:"✓";position:absolute;left:0;top:1px;width:16px;height:16px;border-radius:50%;
+  display:grid;place-items:center;font-size:9.5px;font-weight:800;line-height:1;
+  color:#8ef0c4;background:rgba(52,211,153,.12);border:1px solid rgba(52,211,153,.30);
+}
+.price-pro .price-list li::before{color:#e9e1ff;background:rgba(167,139,250,.16);border-color:rgba(167,139,250,.36)}
+.price-list li b{color:#e7e9f4;font-weight:650}
+.price-cta{width:100%;min-height:44px;border-radius:13px;font-size:13.5px;font-weight:700}
+.price-note{margin-top:10px;font-size:10.8px;color:var(--muted-2);line-height:1.5;text-align:center}
+
+@media (max-width:719px){
+  .price-grid{grid-template-columns:1fr}
+  .price-card{padding:17px}
+  .price-amount b{font-size:29px}
+}
+.price-partner{margin-top:8px;font-size:10.5px;color:var(--muted);line-height:1.45;text-align:center}
+.price-partner::before{content:"✦ ";color:var(--violet);font-size:9px}
