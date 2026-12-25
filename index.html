@@ -18,7 +18,7 @@
 <meta property="og:description" content="보컬 분리 · RVC 모델 학습 · AI 커버 변환 · Waves 스타일 보컬 믹싱까지 한 화면에서.">
 <meta property="og:image" content="https://e0ruv.github.io/enp-rvc/icons/icon-512.png">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="css/app.css?v=6">
+<link rel="stylesheet" href="css/app.css?v=7">
 </head>
 <body>
 <div class="bg-aura" aria-hidden="true"></div>
@@ -62,6 +62,15 @@
     <button id="btnGuide2" class="link-btn" type="button">사용법 · 백엔드 켜는 법 →</button>
   </div>
 </section>
+
+<div class="plan-bar" id="planBar" aria-label="요금제 상태">
+  <button class="plan-pill" id="planPill" type="button" data-plan="free" data-used="ok" aria-label="현재 요금제와 오늘 사용량">
+    <span class="plan-dot" aria-hidden="true"></span>
+    <span id="planPillText">Free · 오늘 0/1회 사용</span>
+  </button>
+  <span class="plan-bar-note" id="planBarNote">하루 1회 · 저음질(MP3) 저장 · 기본 프리셋</span>
+  <button class="plan-up-link" id="planUpLink" type="button">Pro 업그레이드 →</button>
+</div>
 
 <nav class="tabs" id="tabs" role="tablist" aria-label="스튜디오 탭">
   <button class="tab" data-tab="separate" role="tab" aria-selected="true">
@@ -145,6 +154,7 @@
         </label>
         <button id="btnSeparate" class="btn btn-primary btn-block" type="button" disabled>
           <span>보컬 분리 실행</span>
+          <span class="lock-badge run-lock" hidden>🔒 Pro</span>
           <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h13m-5-6 6 6-6 6"/></svg>
         </button>
       </div>
@@ -163,7 +173,8 @@
         <canvas class="wave" id="waveSepVocal" height="76"></canvas>
         <div class="stem-actions">
           <button class="btn btn-ghost small" data-stem-play="sepVocal" type="button">▶ 듣기</button>
-          <a class="btn btn-ghost small" id="dlSepVocal" download>WAV 저장</a>
+          <button class="btn btn-ghost small free-only" id="dlSepVocalLow" data-low-from="dlSepVocal" type="button">저음질 MP3 저장</button>
+          <a class="btn btn-ghost small pro-export" id="dlSepVocal" data-pro-export="wav" data-pro-label="보컬 스템" download>고음질 WAV 저장 <span class="lock-badge">🔒 Pro</span></a>
         </div>
         <div class="stem-send">
           <button class="btn btn-small" data-send="vocal:convert" type="button">변환으로 보내기</button>
@@ -175,7 +186,8 @@
         <canvas class="wave" id="waveSepInst" height="76"></canvas>
         <div class="stem-actions">
           <button class="btn btn-ghost small" data-stem-play="sepInst" type="button">▶ 듣기</button>
-          <a class="btn btn-ghost small" id="dlSepInst" download>WAV 저장</a>
+          <button class="btn btn-ghost small free-only" id="dlSepInstLow" data-low-from="dlSepInst" type="button">저음질 MP3 저장</button>
+          <a class="btn btn-ghost small pro-export" id="dlSepInst" data-pro-export="wav" data-pro-label="MR 스템" download>고음질 WAV 저장 <span class="lock-badge">🔒 Pro</span></a>
         </div>
         <div class="stem-send">
           <button class="btn btn-small" data-send="inst:mix" type="button">믹싱으로 보내기</button>
@@ -247,7 +259,10 @@
             <option value="12">12</option>
           </select>
         </label>
-        <button id="btnTrain" class="btn btn-primary btn-block" type="button" disabled>모델 학습 시작</button>
+        <button id="btnTrain" class="btn btn-primary btn-block" type="button" disabled>
+          <span>모델 학습 시작</span>
+          <span class="lock-badge run-lock" hidden>🔒 Pro</span>
+        </button>
       </div>
     </div>
 
@@ -348,7 +363,10 @@
             <button type="button" data-val="light">라이트 노이즈 제거</button>
           </div>
         </label>
-        <button id="btnConvert" class="btn btn-primary btn-block" type="button" disabled>AI 커버 변환 실행</button>
+        <button id="btnConvert" class="btn btn-primary btn-block" type="button" disabled>
+          <span data-label>AI 커버 변환 실행</span>
+          <span class="lock-badge run-lock" hidden>🔒 Pro</span>
+        </button>
       </div>
     </div>
 
@@ -366,7 +384,8 @@
       <canvas class="wave" id="waveConv" height="76"></canvas>
       <audio id="convResultAudio" controls preload="metadata" class="mini-audio"></audio>
       <div class="stem-send">
-        <a class="btn btn-ghost small" id="dlConv" download>WAV 저장</a>
+        <button class="btn btn-ghost small free-only" id="dlConvLow" data-low-from="dlConv" type="button">저음질 MP3 저장</button>
+        <a class="btn btn-ghost small pro-export" id="dlConv" data-pro-export="wav" data-pro-label="AI 보컬" download>고음질 WAV 저장 <span class="lock-badge">🔒 Pro</span></a>
         <button class="btn btn-small" data-send="conv:mix" type="button">믹싱으로 보내기</button>
       </div>
     </div>
@@ -379,7 +398,7 @@
     <div class="panel-head">
       <div>
         <h2>보컬 믹싱 <em>Mix</em></h2>
-        <p>Waves 스타일 5단 보컬 체인. 브라우저에서 바로 듣고 WAV로 뽑고, GPU 백엔드로 정밀 마스터링.</p>
+        <p>Waves 스타일 5단 보컬 체인. 브라우저에서 바로 듣고 저장하며, Pro는 무손실 WAV와 서버 정밀 마스터링까지 엽니다.</p>
       </div>
       <span class="chip chip-live">오프라인 동작</span>
     </div>
@@ -389,9 +408,10 @@
         <h3>MR 자동 매칭 믹싱</h3>
         <p>보컬과 MR의 음량·스펙트럼·다이내믹스를 분석해 게인, EQ, 컴프, 리버브, 오토튠 키까지 한 번에 맞춥니다.</p>
       </div>
-      <button id="btnAutoMix" class="btn automix-btn" type="button" disabled>
+      <button id="btnAutoMix" class="btn automix-btn" type="button" disabled data-pro="automix" data-pro-label="MR 자동 매칭 믹싱">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l1.9 4.8L19 9.7l-4.2 3.4L15.6 19 12 16.2 8.4 19l.8-5.9L5 9.7l5.1-1.9z"/></svg>
         MR 자동 매칭 믹싱
+        <span class="lock-badge">🔒 Pro</span>
       </button>
       <div class="automix-report" id="autoMixReport" hidden></div>
     </div>
@@ -441,12 +461,14 @@
     <div class="presets">
       <span class="presets-label">원탭 체인</span>
       <div class="preset-row" id="presetRow">
-        <button class="preset" data-preset="kpop" type="button">K-POP 보컬</button>
-        <button class="preset" data-preset="ballad" type="button">발라드 에코</button>
-        <button class="preset" data-preset="trap" type="button">힙합/트랩 타이트</button>
-        <button class="preset" data-preset="live" type="button">라이브 홀</button>
+        <button class="preset preset-basic" data-preset="basic" type="button">기본 믹싱 <span class="free-badge">Free</span></button>
+        <button class="preset preset-pro" data-preset="kpop" type="button" data-pro="preset" data-pro-label="K-POP 보컬">K-POP 보컬 <span class="lock-badge">🔒 Pro</span></button>
+        <button class="preset preset-pro" data-preset="ballad" type="button" data-pro="preset" data-pro-label="발라드 에코">발라드 에코 <span class="lock-badge">🔒 Pro</span></button>
+        <button class="preset preset-pro" data-preset="trap" type="button" data-pro="preset" data-pro-label="힙합/트랩 타이트">힙합/트랩 타이트 <span class="lock-badge">🔒 Pro</span></button>
+        <button class="preset preset-pro" data-preset="live" type="button" data-pro="preset" data-pro-label="라이브 홀">라이브 홀 <span class="lock-badge">🔒 Pro</span></button>
       </div>
     </div>
+    <p class="preset-note" id="presetNote">Free는 <b>기본 믹싱</b> 프리셋만 · <b>🔒 Pro</b>는 전체 프리셋과 Tune · EQ · Comp · Space 5단 믹싱 전체 기능을 엽니다.</p>
 
     <div class="chain" id="vocalChain">
 
@@ -468,10 +490,10 @@
       </article>
 
       <!-- 02 Tune -->
-      <article class="mod glass" data-mod="tune">
+      <article class="mod glass" data-mod="tune" data-pro="module" data-pro-label="Tune / Auto-Key">
         <header class="mod-head">
           <span class="mod-idx">02</span>
-          <div class="mod-title"><h3>Tune / Auto-Key</h3><p>자동 키 감지 · 오토튠</p></div>
+          <div class="mod-title"><h3>Tune / Auto-Key <span class="lock-badge">🔒 Pro</span></h3><p>자동 키 감지 · 오토튠</p></div>
           <label class="switch" aria-label="Tune 켜기"><input type="checkbox" id="modTune" checked><span class="knob"></span></label>
         </header>
         <div class="mod-body">
@@ -499,10 +521,10 @@
       </article>
 
       <!-- 03 EQ -->
-      <article class="mod glass" data-mod="eq">
+      <article class="mod glass" data-mod="eq" data-pro="module" data-pro-label="Tone EQ">
         <header class="mod-head">
           <span class="mod-idx">03</span>
-          <div class="mod-title"><h3>Tone EQ</h3><p>HPF · Low · Mud · Presence · Air</p></div>
+          <div class="mod-title"><h3>Tone EQ <span class="lock-badge">🔒 Pro</span></h3><p>HPF · Low · Mud · Presence · Air</p></div>
           <label class="switch" aria-label="EQ 켜기"><input type="checkbox" id="modEq" checked><span class="knob"></span></label>
         </header>
         <div class="mod-body">
@@ -524,10 +546,10 @@
       </article>
 
       <!-- 04 Comp -->
-      <article class="mod glass" data-mod="comp">
+      <article class="mod glass" data-mod="comp" data-pro="module" data-pro-label="Vocal Comp">
         <header class="mod-head">
           <span class="mod-idx">04</span>
-          <div class="mod-title"><h3>Vocal Comp</h3><p>레벨 균일화 · 리미터</p></div>
+          <div class="mod-title"><h3>Vocal Comp <span class="lock-badge">🔒 Pro</span></h3><p>레벨 균일화 · 리미터</p></div>
           <label class="switch" aria-label="컴프레서 켜기"><input type="checkbox" id="modComp" checked><span class="knob"></span></label>
         </header>
         <div class="mod-body">
@@ -541,10 +563,10 @@
       </article>
 
       <!-- 05 Space -->
-      <article class="mod glass" data-mod="space">
+      <article class="mod glass" data-mod="space" data-pro="module" data-pro-label="Space / Reverb">
         <header class="mod-head">
           <span class="mod-idx">05</span>
-          <div class="mod-title"><h3>Space / Reverb</h3><p>Valhalla 스타일 리버브</p></div>
+          <div class="mod-title"><h3>Space / Reverb <span class="lock-badge">🔒 Pro</span></h3><p>Valhalla 스타일 리버브</p></div>
           <label class="switch" aria-label="리버브 켜기"><input type="checkbox" id="modSpace" checked><span class="knob"></span></label>
         </header>
         <div class="mod-body">
@@ -572,27 +594,30 @@
           <input type="range" id="syncOffset" min="-500" max="500" step="5" value="0"></label>
         <label class="field tight"><span>목표 피크 <b id="peakVal">-1.0 dB</b></span>
           <input type="range" id="targetPeak" min="-6" max="0" step="0.5" value="-1"></label>
-        <label class="field tight"><span>출력 포맷</span>
+        <label class="field tight lock-field" id="mixFormatField" data-pro="wav" data-pro-label="출력 포맷">
+          <span>출력 포맷 <span class="lock-badge">🔒 Pro</span></span>
           <select id="mixFormat">
+            <option value="mp3">MP3 96 kbps · 저음질 (Free)</option>
             <option value="wav24" selected>WAV 24-bit 48 kHz</option>
             <option value="wav16">WAV 16-bit 44.1 kHz</option>
           </select>
         </label>
-        <button id="btnServerMaster" class="btn btn-ghost btn-block" type="button" disabled>
-          서버 정밀 마스터링 (오토튠 · 노이즈 제거)
+        <button id="btnServerMaster" class="btn btn-ghost btn-block" type="button" disabled data-pro="master" data-pro-label="서버 정밀 마스터링">
+          서버 정밀 마스터링 (오토튠 · 노이즈 제거) <span class="lock-badge">🔒 Pro</span>
         </button>
       </div>
 
       <div class="card glass">
         <div class="card-head"><h3>결과</h3><span class="chip chip-accent" id="mixResultChip">—</span></div>
         <div class="mix-empty" id="mixEmpty">
-          <p>보컬과 MR을 넣고 <b>WAV 렌더</b>를 누르면 합본이 만들어집니다.</p>
-          <small>브라우저 렌더는 서버 없이도 즉시 동작합니다.</small>
+          <p>보컬과 MR을 넣고 <b>렌더</b>를 누르면 합본이 만들어집니다.</p>
+          <small>Free는 저음질 MP3(96 kbps), Pro는 무손실 WAV로 저장됩니다. 브라우저 렌더는 서버 없이도 즉시 동작합니다.</small>
         </div>
         <canvas class="wave" id="waveMixOut" height="76" hidden></canvas>
         <audio id="mixResultAudio" controls class="mini-audio" hidden></audio>
         <div class="stem-send" id="mixResultActions" hidden>
-          <a class="btn btn-ghost small" id="dlMix" download>WAV 저장</a>
+          <a class="btn btn-primary small free-only" id="dlMixLow" download>저음질 MP3 저장</a>
+          <a class="btn btn-ghost small pro-export" id="dlMix" data-pro-export="wav" data-pro-label="믹싱 결과" download>고음질 WAV 저장 <span class="lock-badge">🔒 Pro</span></a>
           <span class="chip chip-muted" id="mixResultMeta">—</span>
         </div>
         <pre class="log log-sm" id="mixLog" hidden></pre>
@@ -606,7 +631,7 @@
   <div class="pricing-head">
     <span class="chip chip-accent">Pricing</span>
     <h2 id="pricingTitle">요금제 <em>Free · Pro</em></h2>
-    <p>기본 AI 커버 · 보컬 분리 워크플로우는 <b>Free</b>로 그대로 씁니다. <b>ENP RVC Pro</b>는 선별 믹싱 프리셋과 확장 가이드·스크립트, 우선 업데이트를 더합니다.</p>
+    <p>기본 AI 커버 · 보컬 분리 워크플로우는 <b>Free</b>로 하루 1회 씁니다. <b>ENP RVC Pro</b>는 무제한 사용과 고음질 WAV, 전체 프리셋 · 5단 믹싱을 엽니다.</p>
   </div>
   <div class="price-grid">
     <article class="price-card glass">
@@ -615,12 +640,16 @@
         <span class="price-tag">무료</span>
       </div>
       <div class="price-amount"><b>₩0</b><span>영구 무료</span></div>
-      <p class="price-desc">현재 제공 중인 기본 AI 커버 · 보컬 분리 워크플로우와 기본 가이드를 그대로 씁니다.</p>
+      <p class="price-desc">하루 1회, 기본 워크플로우를 무료로 씁니다. 가볍게 써 보고 Pro로 잠금을 풀 수 있어요.</p>
       <ul class="price-list">
-        <li><b>보컬 · MR 분리</b> — Mel-Band RoFormer (FV4) · 에코·리버브 제거</li>
-        <li><b>RVC v2 모델 학습 · AI 커버 변환</b> — Applio · RMVPE / HiFi-GAN</li>
-        <li><b>Waves 스타일 5단 믹싱</b> — MR 자동 매칭 · 브라우저 WAV 렌더</li>
-        <li><b>기본 가이드</b> — 모바일 코랩 · PC 로컬 GPU 3단계 안내</li>
+        <li><b>하루 1회 사용</b> — 1회 / 일 (분리 · 학습 · 변환)</li>
+        <li><b>저음질(MP3) 내보내기</b> — 96 kbps 미리듣기용</li>
+        <li><b>기본 프리셋</b> — 기본 믹싱 체인 그대로</li>
+        <li><b>기본 가이드</b> — 요약 안내</li>
+        <li class="no"><b>무제한 사용</b> — Pro 전용</li>
+        <li class="no"><b>고음질(WAV) 내보내기</b> — Pro 전용</li>
+        <li class="no"><b>전체 프리셋 · 5단 믹싱 전체 기능</b> — Pro 전용</li>
+        <li class="no"><b>확장 가이드 · 스크립트 · 우선 업데이트</b> — Pro 전용</li>
       </ul>
       <a class="btn btn-ghost btn-block price-cta" href="guide.html">사용 가이드 보기</a>
     </article>
@@ -633,9 +662,10 @@
       <div class="price-amount"><b>₩11,900</b><span>/ 월 · VAT 포함</span></div>
       <p class="price-desc">월 11,900원 정기 구독 · VAT 포함. <b>언제든 해지</b>할 수 있습니다.</p>
       <ul class="price-list">
-        <li><b>선별 믹싱 프리셋</b> — 곡에 맞는 보컬 체인을 고른 프리셋으로 바로 적용</li>
-        <li><b>확장 가이드 · 스크립트</b> — 코랩 · PC 로컬 GPU 운영을 더 깊게 다룬 문서와 스크립트</li>
-        <li><b>우선 워크플로우 업데이트</b> — 새 분리 모델 · 믹싱 체인 · 스크립트 개선을 먼저 받기</li>
+        <li><b>무제한 사용</b> — 일일 횟수 제한 없음</li>
+        <li><b>고음질 무손실(WAV) 내보내기</b> — WAV 24-bit 48 kHz · 16-bit 44.1 kHz</li>
+        <li><b>전체 프리셋 · 5단 믹싱 전체 기능</b> — K-POP · 발라드 · 힙합/트랩 · 라이브 홀 + Tune · EQ · Comp · Space</li>
+        <li><b>확장 가이드 · 스크립트 · 우선 워크플로우 업데이트</b> — 새 모델 · 체인 · 스크립트를 먼저</li>
       </ul>
       <a class="btn btn-primary btn-block price-cta" href="https://buy.polar.sh/polar_cl_bvwEWr48znpkVRxnUSXq53okSCjd1yzLQEPXC1UBX4M" target="_blank" rel="noopener noreferrer">Pro 구독 시작하기</a>
       <p class="price-note">월 11,900원 정기 결제 (VAT 포함) · 언제든 해지 가능 · Polar 결제 (카카오페이·네이버페이·국내카드 지원)</p>
@@ -877,6 +907,8 @@ pyworld 설치 실패          → 오토튠만 피치시프트로 대체 (나�
 
 <script src="js/wave.js?v=2"></script>
 <script src="js/mix.js?v=2"></script>
-<script src="js/app.js?v=7"></script>
+<script src="js/lame.min.js?v=1"></script>
+<script src="js/pro.js?v=1"></script>
+<script src="js/app.js?v=8"></script>
 </body>
 </html>

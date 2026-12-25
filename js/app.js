@@ -5,6 +5,8 @@
   const util = ENP.util;
   const $ = id => document.getElementById(id);
   const on = (el, ev, fn) => el && el.addEventListener(ev, fn);
+  /* Free / Pro 플랜 (js/pro.js) — Pro 잠금·하루 1회 무료 사용량 */
+  const PRO = () => !!(window.ENP && ENP.pro && ENP.pro.isPro && ENP.pro.isPro());
 
   const LS_KEY = 'enp-rvc.v1';
   /* 보컬분리 탭은 최고급 모델 하나만 남겼다 — 저장값이 사라져도 이 기본값으로 돌아간다 */
@@ -108,7 +110,7 @@
     $('btnSeparate').disabled = !S.connected || !S.queues.sep.length || S.busy.sep;
     $('btnTrain').disabled = !S.connected || !(S.files.trainFiles || []).length || S.busy.train;
     updateConvReady();
-    $('btnServerMaster').disabled = !S.connected || !(engine.buffers.vocal || engine.buffers.inst);
+    $('btnServerMaster').disabled = PRO() ? (!S.connected || !(engine.buffers.vocal || engine.buffers.inst)) : false;
     $('btnDetectKey').disabled = !S.connected || !engine.buffers.inst;
     $('sepHint').innerHTML = S.connected
       ? 'GPU 엔진 연결됨 · ' + util.esc((S.health && S.health.device) || 'device') + '. 첫 분리 시 모델 다운로드로 2~5분 더 걸릴 수 있습니다.'
@@ -430,6 +432,10 @@
   async function runSepQueue() {
     const q = S.queues.sep;
     if (!q.length || !S.connected || S.busy.sep) return;
+    if (!PRO()) {
+      if (!ENP.pro.allowRun('보컬 분리')) return;
+      ENP.pro.consumeRun();
+    }
     if (q.length === 1) return runSepOne(q[0]);
 
     S.busy.sep = true;
@@ -509,6 +515,7 @@
       $('sepStage').textContent = '오류';
       $('sepLog').textContent += '\n[오류] ' + e.message;
       util.toast('분리 실패: ' + e.message, 'err', 4200);
+      if (!PRO() && ENP.pro) ENP.pro.refundRun();
     } finally {
       S.busy.sep = false;
       $('btnSeparate').disabled = !S.connected || !S.queues.sep.length;
@@ -562,8 +569,10 @@
       '<div class="seg q-src"><button type="button" data-src="vocal" class="on">보컬</button>' +
         '<button type="button" data-src="inst">MR</button></div>' +
       '<div class="stem-actions">' +
-        '<a class="btn btn-ghost small" href="' + util.esc(vocalUrl) + '" download="' + util.esc(vocalName) + '">보컬 WAV 저장</a>' +
-        '<a class="btn btn-ghost small" href="' + util.esc(instUrl) + '" download="' + util.esc(instName) + '">MR WAV 저장</a>' +
+        '<button class="btn btn-ghost small free-only" type="button" data-low-url="' + util.esc(vocalUrl) + '" data-low-name="' + util.esc(vocalName) + '">저음질 MP3 저장</button>' +
+        '<a class="btn btn-ghost small pro-export" href="' + util.esc(vocalUrl) + '" download="' + util.esc(vocalName) + '" data-pro-export="wav" data-pro-label="보컬 스템">보컬 WAV 저장 <span class="lock-badge">🔒 Pro</span></a>' +
+        '<button class="btn btn-ghost small free-only" type="button" data-low-url="' + util.esc(instUrl) + '" data-low-name="' + util.esc(instName) + '">저음질 MP3 저장</button>' +
+        '<a class="btn btn-ghost small pro-export" href="' + util.esc(instUrl) + '" download="' + util.esc(instName) + '" data-pro-export="wav" data-pro-label="MR 스템">MR WAV 저장 <span class="lock-badge">🔒 Pro</span></a>' +
       '</div>' +
       '<div class="stem-send">' +
         '<button class="btn btn-small" type="button" data-act="to-conv">변환으로 보내기</button>' +
@@ -814,6 +823,10 @@
     if (!files || !files.length) return util.toast('데이터셋 파일을 넣어 주세요.', 'err');
     if (!/^[a-zA-Z0-9_-]{1,40}$/.test(name)) return util.toast('모델 이름은 영문·숫자·_·-만 40자 이내로.', 'err');
     if (!S.connected) return util.toast('백엔드를 먼저 연결하세요.', 'err');
+    if (!PRO()) {
+      if (!ENP.pro.allowRun('모델 학습')) return;
+      ENP.pro.consumeRun();
+    }
     S.busy.train = true;
     $('btnTrain').disabled = true;
     $('trainStage').textContent = '업로드 중…';
@@ -839,6 +852,7 @@
       $('trainStage').textContent = '오류';
       $('trainLog').textContent += '\n[오류] ' + e.message;
       util.toast('학습 실패: ' + e.message, 'err', 4500);
+      if (!PRO() && ENP.pro) ENP.pro.refundRun();
     } finally {
       S.busy.train = false;
       $('btnTrain').disabled = !S.connected || !(S.files.trainFiles || []).length;
@@ -953,7 +967,9 @@
       $('convResultCard').hidden = true;
     }
     renderQueue('conv');
-    $('btnConvert').textContent = q.length > 1 ? q.length + '곡 변환 실행' : 'AI 커버 변환 실행';
+    const convLbl = $('btnConvert').querySelector('[data-label]');
+    if (convLbl) convLbl.textContent = q.length > 1 ? q.length + '곡 변환 실행' : 'AI 커버 변환 실행';
+    else $('btnConvert').textContent = q.length > 1 ? q.length + '곡 변환 실행' : 'AI 커버 변환 실행';
     updateConvReady();
   }
 
@@ -1049,6 +1065,10 @@
     if (!S.connected) return util.toast('백엔드를 먼저 연결하세요.', 'err');
     const q = S.queues.conv;
     if (!q.length) return util.toast('보컬 파일을 넣어 주세요.', 'err');
+    if (!PRO()) {
+      if (!ENP.pro.allowRun('AI 커버 변환')) return;
+      ENP.pro.consumeRun();
+    }
     if (q.length === 1) return runConvOne(q[0]);
 
     $('convResults').hidden = false;
@@ -1134,7 +1154,8 @@
         '<span class="chip chip-accent">AI Vocal</span></header>' +
       '<audio class="mini-audio" controls preload="none" src="' + util.esc(url) + '"></audio>' +
       '<div class="stem-actions">' +
-        '<a class="btn btn-ghost small" href="' + util.esc(url) + '" download="' + util.esc(name) + '">WAV 저장</a>' +
+        '<button class="btn btn-ghost small free-only" type="button" data-low-url="' + util.esc(url) + '" data-low-name="' + util.esc(name) + '">저음질 MP3 저장</button>' +
+        '<a class="btn btn-ghost small pro-export" href="' + util.esc(url) + '" download="' + util.esc(name) + '" data-pro-export="wav" data-pro-label="AI 보컬">WAV 저장 <span class="lock-badge">🔒 Pro</span></a>' +
         '<button class="btn btn-small" type="button" data-act="mix">믹싱으로 보내기</button>' +
       '</div>';
     on(card.querySelector('[data-act="mix"]'), 'click', async e => {
@@ -1187,6 +1208,7 @@
       $('convStage').textContent = '오류';
       $('convLog').textContent += '\n[오류] ' + e.message;
       util.toast('변환 실패: ' + e.message, 'err', 4500);
+      if (!PRO() && ENP.pro) ENP.pro.refundRun();
     } finally {
       S.busy.conv = false;
       updateConvReady();
@@ -1219,9 +1241,10 @@
 
   function updateMixReady() {
     const ready = engine.ready();
+    const pro = PRO();
     $('btnRender').disabled = !ready;
-    $('btnAutoMix').disabled = !(engine.buffers.vocal && engine.buffers.inst);
-    $('btnServerMaster').disabled = !(S.connected && (engine.buffers.vocal || engine.buffers.inst));
+    $('btnAutoMix').disabled = pro ? !(engine.buffers.vocal && engine.buffers.inst) : false;
+    $('btnServerMaster').disabled = pro ? !(S.connected && (engine.buffers.vocal || engine.buffers.inst)) : false;
     $('btnDetectKey').disabled = !(S.connected && engine.buffers.inst);
     document.querySelectorAll('.src-dot').forEach(d => {
       d.classList.toggle('on', !!engine.buffers[d.dataset.src]);
@@ -1269,6 +1292,7 @@
     $('syncOffset').value = p.offset; $('offsetVal').textContent = p.offset + ' ms';
     $('targetPeak').value = p.targetPeak; $('peakVal').textContent = (+p.targetPeak).toFixed(1) + ' dB';
     $('mixFormat').value = p.format;
+    if (window.ENP && ENP.pro && ENP.pro.updateUI) ENP.pro.updateUI();
 
     ['lowcut', 'eqHp', 'gate', 'tuneSpeed', 'tuneAmount', 'eqLow', 'eqMud', 'eqPres', 'eqAir', 'compAmount', 'makeup',
       'revMix', 'revDecay', 'revPre', 'vocalGain', 'instGain', 'syncOffset', 'targetPeak'].forEach(id => util.setRangeFill($(id)));
@@ -1376,20 +1400,34 @@
       space: { on: true, mode: 'ambient', mix: 22, decay: 4.5, predelay: 46 }
     }
   };
+  PRESETS.basic = (() => {
+    const d = JSON.parse(JSON.stringify(DEFAULT_PARAMS));
+    return { clarity: d.clarity, tune: d.tune, eq: d.eq, comp: d.comp, space: d.space };
+  })();
   document.querySelectorAll('.preset').forEach(btn => on(btn, 'click', () => {
-    const p = PRESETS[btn.dataset.preset];
+    const key = btn.dataset.preset;
+    /* Free는 기본 믹싱 프리셋만 — 선별 프리셋은 Pro 잠금 */
+    if (key !== 'basic' && !PRO()) {
+      if (ENP.pro) ENP.pro.openUpgrade('preset', { label: btn.dataset.proLabel || btn.textContent.trim() });
+      return;
+    }
+    const p = PRESETS[key];
     if (!p) return;
     Object.assign(S.params.clarity, p.clarity);
     Object.assign(S.params.tune, p.tune);
     Object.assign(S.params.eq, p.eq);
     Object.assign(S.params.comp, p.comp);
     Object.assign(S.params.space, p.space);
+    if (key === 'basic') {
+      S.params.vocalGain = 0; S.params.instGain = 0; S.params.offset = 0; S.params.targetPeak = -1;
+    }
     document.querySelectorAll('.preset').forEach(x => x.classList.toggle('on', x === btn));
     syncParamsToUI();
     engine.update(S.params);
     drawEQ(); drawRev();
     saveLS();
-    util.toast('프리셋 적용 · ' + btn.textContent, 'ok');
+    const name = (btn.childNodes[0] && btn.childNodes[0].textContent ? btn.childNodes[0].textContent : btn.textContent).trim();
+    util.toast(key === 'basic' ? '기본 프리셋 적용' : ('프리셋 적용 · ' + name), 'ok');
     if (!S.connected && S.params.tune.on) {
       $('tuneNote').textContent = '이 프리셋의 오토튠(강도 ' + S.params.tune.amount + '%)은 서버 연결 시 적용됩니다.';
     }
@@ -1527,7 +1565,27 @@
     btn.textContent = '렌더링…';
     try {
       await sleep(40);
-      const fmt = S.params.format;
+      if (!PRO()) {
+        /* Free: 저음질(MP3 96 kbps · 32 kHz) 렌더 — 무손실 WAV는 Pro */
+        const rendered = await engine.render(S.params, { sampleRate: ENP.pro.MP3_RENDER_SR, targetPeak: S.params.targetPeak });
+        const mp3 = await ENP.pro.encodeMP3(rendered, ENP.pro.MP3_KBPS);
+        const name = 'enp-rvc-mix-' + Date.now() + '.mp3';
+        S.resultBlob = mp3;
+        const url = URL.createObjectURL(mp3);
+        $('mixEmpty').hidden = true;
+        $('waveMixOut').hidden = false;
+        $('mixResultAudio').hidden = false;
+        $('mixResultAudio').src = url;
+        $('mixResultActions').hidden = false;
+        if ($('dlMixLow')) { $('dlMixLow').href = url; $('dlMixLow').download = name; }
+        $('mixResultChip').textContent = 'MP3 96 kbps · Free';
+        $('mixResultMeta').textContent = util.fmtTime(rendered.duration) + ' · ' + util.fmtBytes(mp3.size);
+        S.peaks.out = ENP.Wave.peaks(rendered);
+        drawWaveEl('waveMixOut', 'out');
+        util.toast('저음질 MP3 렌더 완료 (' + util.fmtBytes(mp3.size) + ') · 무손실 WAV는 Pro', 'ok', 3600);
+        return;
+      }
+      const fmt = S.params.format === 'wav16' ? 'wav16' : 'wav24';
       const sr = fmt === 'wav16' ? 44100 : 48000;
       const rendered = await engine.render(S.params, { sampleRate: sr, targetPeak: S.params.targetPeak });
       const blob = fmt === 'wav16' ? ENP.encodeWAV16(rendered) : ENP.encodeWAV24(rendered);
@@ -1560,7 +1618,7 @@
     if (!S.files.vocal && !S.files.inst) return util.toast('보컬 또는 MR 파일이 필요합니다.', 'err');
     const btn = $('btnServerMaster');
     btn.disabled = true;
-    const label = btn.textContent;
+    const prevHTML = btn.innerHTML;
     btn.textContent = 'GPU 마스터링 중…';
     $('mixLog').hidden = false;
     $('mixLog').textContent = '서버에서 정밀 마스터링을 시작합니다 (노이즈 제거 · 오토튠 · EQ · 리버브).';
@@ -1605,8 +1663,8 @@
       $('mixLog').textContent += '\n[오류] ' + e.message;
       util.toast('마스터링 실패: ' + e.message, 'err', 4500);
     } finally {
-      btn.textContent = label;
-      btn.disabled = !(S.connected && (engine.buffers.vocal || engine.buffers.inst));
+      btn.innerHTML = prevHTML;
+      btn.disabled = PRO() ? !(S.connected && (engine.buffers.vocal || engine.buffers.inst)) : false;
     }
   });
 
@@ -2005,6 +2063,8 @@
     updateMixReady();
     setConn('off', '백엔드 미연결');
     updateConvReady();
+    if (window.ENP && ENP.pro) ENP.pro.updateUI();
+    window.addEventListener('enp-plan-change', () => { updateMixReady(); if (window.ENP && ENP.pro) ENP.pro.updateUI(); });
 
     if (!autoBase && !localStorage.getItem('enp-rvc.guided')) {
       // 처음 온 사람은 사용법을 한 번만 먼저 보여 줍니다 (원탭 링크로 들어온 경우는 바로 연결되므로 건너뜀)
