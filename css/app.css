@@ -584,10 +584,15 @@ audio{filter:invert(.94) hue-rotate(180deg) saturate(.5);border-radius:10px}
 /* ---------- footer ---------- */
 .foot{
   max-width:1180px;margin:0 auto;padding:18px max(16px, env(safe-area-inset-left,0px)) calc(26px + env(safe-area-inset-bottom,0px));
-  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  display:flex;align-items:center;justify-content:space-between;gap:14px 16px;flex-wrap:wrap;
   font-size:10.5px;color:var(--muted-2);letter-spacing:.02em;
   border-top:1px solid rgba(255,255,255,.05);
 }
+.foot-meta{display:flex;flex-direction:column;gap:5px;min-width:0}
+.foot-badge{display:flex;align-items:center;flex:none;max-width:100%}
+.foot-badge>a{display:inline-flex;border-radius:13px;line-height:0;max-width:100%;transition:transform .18s ease,filter .18s ease}
+.foot-badge>a:hover{transform:translateY(-1px);filter:drop-shadow(0 8px 18px rgba(37,99,235,.24))}
+.foot-badge img{display:block;max-width:100%;height:auto;border-radius:12px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.45))}
 .hint{font-size:11.5px;color:var(--muted-2);margin:12px 2px 0;line-height:1.5}
 .hint b{color:var(--muted)}
 
@@ -612,7 +617,8 @@ audio{filter:invert(.94) hue-rotate(180deg) saturate(.5);border-radius:10px}
   .tab em{display:none}
   .tab svg{width:20px;height:20px}
   .stage{padding-bottom:96px}
-  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+  .foot{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));gap:12px}
+  .foot-badge{width:100%}
   .transport{top:calc(env(safe-area-inset-top,0px) + 54px)}
   .conn-panel{margin-top:6px}
   .automix{padding:14px}
